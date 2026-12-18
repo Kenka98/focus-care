@@ -65,8 +65,8 @@
       "intervalo_maximo_ford_km": 16000,
       "intervalo_maximo_ford_meses": 12,
       "especificacion": "5W-20 (WSS-M2C945-A), 4.3 L con filtro. Recomendado en México: Motorcraft MXO-5W20-QSP",
-      "notas": "Ford permite hasta 16,000 km / 12 meses con el monitor de vida de aceite. Tráfico de ciudad, calor, topes y trayectos cortos cuentan como uso severo, por eso se sugiere 8,000 km / 6 meses.",
-      "intervalo_fuente": "estimado"
+      "notas": "Ford usa el monitor inteligente de vida del aceite: cambia cuando aparezca 'Se necesita cambiar el aceite' (dentro de 2 semanas u 800 km), sin pasar de 16,000 km / 12 meses. Uso severo (calor, tráfico, ralentí prolongado, montaña) y caminos polvorientos: cada 8,000 km / 6 meses, que es lo que usa la app. Si el monitor no funciona: 8,000 km / 6 meses.",
+      "intervalo_fuente": "ford_severo"
     },
     {
       "id": "filtro_aceite",
@@ -77,7 +77,7 @@
       "intervalo_meses": 6,
       "especificacion": "Motorcraft FL-910-S o equivalente SAE/USCAR-36",
       "notas": "Siempre junto con el cambio de aceite.",
-      "intervalo_fuente": "estimado"
+      "intervalo_fuente": "ford_severo"
     },
     {
       "id": "filtro_aire_motor",
@@ -85,11 +85,11 @@
       "nombre_corto": "Filtro de aire",
       "categoria": "motor",
       "intervalo_km": 48000,
-      "intervalo_meses": 36,
+      "intervalo_meses": null,
       "intervalo_severo_km": 24000,
       "especificacion": "Motorcraft FA-1908",
-      "notas": "Revisar en cada cambio de aceite; en zonas con polvo o terracería cambiar antes.",
-      "intervalo_fuente": "estimado"
+      "notas": "Ford: cada 48,000 km. Con ralentí prolongado, baja velocidad o caminos polvorientos: revisar seguido y cambiar según se necesite.",
+      "intervalo_fuente": "ford"
     },
     {
       "id": "filtro_cabina",
@@ -97,22 +97,23 @@
       "nombre_corto": "Filtro de cabina",
       "categoria": "confort",
       "intervalo_km": 32000,
-      "intervalo_meses": 24,
+      "intervalo_meses": null,
       "intervalo_severo_km": 16000,
       "especificacion": "Motorcraft FP-70",
-      "notas": "Si el A/C huele a humedad o sopla débil, cámbialo antes.",
-      "intervalo_fuente": "estimado"
+      "notas": "Ford: cada 32,000 km. Con ralentí prolongado, baja velocidad o caminos polvorientos: revisar seguido y cambiar según se necesite. Si el A/C huele a humedad o sopla débil, cámbialo antes.",
+      "intervalo_fuente": "ford"
     },
     {
       "id": "bujias",
       "nombre": "Cambio de bujías",
       "nombre_corto": "Bujías",
       "categoria": "motor",
-      "intervalo_km": 160000,
+      "intervalo_km": 161000,
       "intervalo_meses": null,
       "especificacion": "Motorcraft SP-535 (4 piezas), claro 0.85 - 0.95 mm",
-      "notas": "Si hay jaloneos o check engine con códigos P0300-P0304, revisar bujías y bobinas antes del intervalo.",
-      "intervalo_fuente": "estimado"
+      "notas": "Ford: cada 161,000 km. Servicio severo (ralentí prolongado o baja velocidad por largas distancias, reparto, taxi, portaequipajes de techo): cada 96,000 km. Con jaloneos o check engine P0300-P0304, revisar bujías y bobinas antes.",
+      "intervalo_fuente": "ford",
+      "intervalo_severo_km": 96000
     },
     {
       "id": "frenos_inspeccion",
@@ -122,8 +123,8 @@
       "intervalo_km": 16000,
       "intervalo_meses": 12,
       "especificacion": "Cambiar balatas con 3 mm o menos de material",
-      "notas": "Las balatas delanteras suelen durar 40,000-60,000 km según el manejo. Según la versión, los frenos traseros pueden ser de tambor o de disco.",
-      "intervalo_fuente": "estimado"
+      "notas": "Ford: en cada cambio de aceite (máx. 16,000 km / 12 meses) revisar balatas, zapatas, discos, tambores, mangueras y freno de estacionamiento. Cambiar balatas con 3 mm o menos.",
+      "intervalo_fuente": "ford"
     },
     {
       "id": "liquido_frenos",
@@ -133,8 +134,8 @@
       "intervalo_km": null,
       "intervalo_meses": 36,
       "especificacion": "DOT 4 LV · Motorcraft PM-20",
-      "notas": "El líquido absorbe humedad con el tiempo aunque el auto se use poco. Cambiar cada 3 años sin importar el kilometraje.",
-      "intervalo_fuente": "estimado"
+      "notas": "El programa de Ford 2015 no fija un intervalo, pero el líquido DOT 4 absorbe humedad con el tiempo: se recomienda cambiarlo cada 3 años sin importar el kilometraje (Ford lo pide así en modelos más nuevos).",
+      "intervalo_fuente": "recomendacion_general"
     },
     {
       "id": "anticongelante",
@@ -142,23 +143,24 @@
       "nombre_corto": "Anticongelante",
       "categoria": "enfriamiento",
       "intervalo_km": 80000,
-      "intervalo_meses": 60,
-      "primer_cambio_km": 240000,
-      "primer_cambio_meses": 120,
+      "intervalo_meses": 36,
+      "primer_cambio_km": 161000,
+      "primer_cambio_meses": 72,
       "especificacion": "Motorcraft Orange prediluido VC-3DIL-B · 6.4 L",
-      "notas": "Ford indica el primer cambio a los 10 años / 240,000 km, después cada 5 años / 80,000 km. Un Focus 2015 ya pasó los 10 años: si no hay registro del cambio, hacerlo ya. Revisar el nivel del depósito con el motor frío cada mes.",
-      "intervalo_fuente": "estimado"
+      "notas": "Ford: primer cambio a los 6 años o 161,000 km; después cada 3 años o 80,000 km. En un Focus 2015 el primer cambio tocaba en 2021: si no hay registro de que se hizo, hazlo ya. Usa Motorcraft Orange prediluido (VC-3DIL-B). Revisa el nivel con el motor frío cada mes.",
+      "intervalo_fuente": "ford"
     },
     {
       "id": "rotacion_llantas",
       "nombre": "Rotación de llantas",
       "nombre_corto": "Rotación de llantas",
       "categoria": "llantas",
-      "intervalo_km": 10000,
-      "intervalo_meses": 6,
+      "intervalo_km": 16000,
+      "intervalo_meses": 12,
       "especificacion": "Patrón cruzado hacia adelante (tracción delantera)",
-      "notas": "Aprovechar para revisar presión (ver etiqueta en el marco de la puerta del conductor), desgaste irregular y alineación.",
-      "intervalo_fuente": "estimado"
+      "notas": "Ford: en cada cambio de aceite indicado por el monitor (máx. 16,000 km / 12 meses); caminos polvorientos cada 8,000 km. Si cambias aceite cada 8,000 km, rótalas en cada cambio. Revisa desgaste, profundidad del dibujo y presión (etiqueta del pilar de la puerta).",
+      "intervalo_fuente": "ford",
+      "intervalo_severo_km": 8000
     },
     {
       "id": "bateria_revision",
@@ -168,8 +170,31 @@
       "intervalo_km": null,
       "intervalo_meses": 6,
       "especificacion": "Prueba de carga y voltaje (12.4-12.7 V en reposo)",
-      "notas": "Limpiar sulfato de las terminales. Hacer prueba de carga antes de cada verano.",
-      "intervalo_fuente": "estimado"
+      "notas": "Ford: revisión del propietario cada 6 meses: limpia sulfato de las terminales y verifica que estén firmes. Haz prueba de carga antes de cada verano.",
+      "intervalo_fuente": "ford"
+    },
+    {
+      "id": "banda_accesorios",
+      "nombre": "Inspección / cambio de banda de accesorios",
+      "nombre_corto": "Banda de accesorios",
+      "categoria": "motor",
+      "intervalo_km": 161000,
+      "intervalo_meses": null,
+      "especificacion": "Inspección a los 161,000 km; cambio a los 241,000 km",
+      "intervalo_fuente": "ford",
+      "notas": "Ford: inspeccionar la banda a los 161,000 km y luego cada dos cambios de aceite hasta reemplazarla; cambiarla a los 241,000 km si no se ha cambiado en los últimos 161,000 km. Si rechina o tiene grietas, antes."
+    },
+    {
+      "id": "liquido_transmision",
+      "nombre": "Cambio de líquido de transmisión",
+      "nombre_corto": "Líquido de transmisión",
+      "categoria": "transmision",
+      "intervalo_km": 241000,
+      "intervalo_meses": null,
+      "intervalo_severo_km": 80000,
+      "especificacion": "PowerShift DPS6: Motorcraft Dual Clutch Transmission Fluid (XT-11-QDC), aprox. 1.8 L",
+      "intervalo_fuente": "ford",
+      "notas": "Ford: cada 241,000 km (PowerShift DPS6 y manual MTX75). Manual en caminos polvorientos: cada 80,000 km; con portaequipajes de techo: cada 96,000 km. La PowerShift no tiene bayoneta: el nivel y el cambio los hace el distribuidor."
     }
   ],
   "bateria": {
@@ -183,7 +208,7 @@
     "tienda": "AutoZone",
     "notas": "Garantía de reemplazo gratuito de 3 años. Guardar el ticket. Ajustar la fecha exacta de instalación con el recibo."
   },
-  "fuente": "Manual del Propietario Ford Focus 2015 (México, esMEX, 1a edición, nov 2014). Los intervalos de mantenimiento NO vienen en ese manual (remite a la guía de mantenimiento programado): son estimaciones.",
+  "fuente": "Especificaciones: Manual del Propietario Ford Focus 2015 (México, esMEX, nov 2014). Intervalos: programa de mantenimiento de Ford para el Focus 2015 (EE. UU., convertido a km; consultado en getgaragehub.com). En México puede variar.",
   "refacciones_motorcraft": {
     "filtro_aire_motor": "FA-1908",
     "filtro_aceite": "FL-910-S",
