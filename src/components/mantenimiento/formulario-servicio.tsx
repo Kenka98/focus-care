@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { guardarMantenimiento, type Mantenimiento } from '../../../services/carRepository';
 import {
@@ -19,7 +10,9 @@ import {
 } from '../../../services/mantenimientoService';
 
 import { Boton, Campo, Chip, Interruptor } from '@/components/ui/form';
-import { Colors, Palette, Spacing } from '@/constants/theme';
+import { Hoja } from '@/components/ui/hoja';
+import { Texto } from '@/components/ui/texto';
+import { Spacing } from '@/constants/theme';
 import {
   fechaCorta,
   fmtNumero,
@@ -27,8 +20,6 @@ import {
   parsearEntero,
   parsearFechaCorta,
 } from '@/utils/formato';
-
-const c = Colors.dark;
 
 type Props = {
   visible: boolean;
@@ -44,7 +35,7 @@ type Props = {
 };
 
 /**
- * Modal para registrar o editar un servicio realizado.
+ * Ventana para registrar o editar un servicio realizado.
  * Para reiniciar los campos, el padre cambia la `key` del componente al abrirlo.
  */
 export function FormularioServicio({
@@ -119,127 +110,96 @@ export function FormularioServicio({
   }
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onCerrar}>
-      <SafeAreaProvider>
-        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-          <KeyboardAvoidingView
-            style={styles.flex}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-            <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-              <Text style={styles.titulo}>{registro ? 'Editar servicio' : 'Registrar servicio'}</Text>
+    <Hoja visible={visible} titulo={registro ? 'Editar servicio' : 'Registrar servicio'} onCerrar={onCerrar}>
+      <View style={styles.seccion}>
+        <Texto variante="etiqueta" tono="sec">
+          ¿Qué se hizo?
+        </Texto>
+        <View style={styles.chips}>
+          {SERVICIOS.map((s) => (
+            <Chip key={s.id} texto={s.nombreCorto} activo={tipo === s.id} onPress={() => setTipo(s.id)} />
+          ))}
+          <Chip texto="Otro" activo={tipo === TIPO_OTRO} onPress={() => setTipo(TIPO_OTRO)} />
+        </View>
+      </View>
 
-              <View style={styles.seccion}>
-                <Text style={styles.etiqueta}>¿Qué se hizo?</Text>
-                <View style={styles.chips}>
-                  {SERVICIOS.map((s) => (
-                    <Chip
-                      key={s.id}
-                      texto={s.nombreCorto}
-                      activo={tipo === s.id}
-                      onPress={() => setTipo(s.id)}
-                    />
-                  ))}
-                  <Chip texto="Otro" activo={tipo === TIPO_OTRO} onPress={() => setTipo(TIPO_OTRO)} />
-                </View>
-              </View>
+      {tipo === TIPO_OTRO && (
+        <Campo
+          etiqueta="Descripción"
+          valor={descripcion}
+          onChange={setDescripcion}
+          placeholder="Ej. Alineación y balanceo"
+        />
+      )}
 
-              {tipo === TIPO_OTRO && (
-                <Campo
-                  etiqueta="Descripción"
-                  valor={descripcion}
-                  onChange={setDescripcion}
-                  placeholder="Ej. Alineación y balanceo"
-                />
-              )}
+      {acompanante && (
+        <Interruptor
+          titulo={`Incluye ${nombreServicio(acompanante, true).toLowerCase()}`}
+          ayuda="Se registra también como servicio aparte."
+          valor={incluirAcompanante}
+          onChange={setIncluirAcompanante}
+        />
+      )}
 
-              {acompanante && (
-                <Interruptor
-                  titulo={`Incluye ${nombreServicio(acompanante, true).toLowerCase()}`}
-                  ayuda="Se registra también como servicio aparte."
-                  valor={incluirAcompanante}
-                  onChange={setIncluirAcompanante}
-                />
-              )}
+      <View style={styles.fila}>
+        <View style={styles.flex}>
+          <Campo
+            etiqueta="Fecha"
+            valor={fecha}
+            onChange={setFecha}
+            placeholder="DD/MM/AAAA"
+            teclado="numbers-and-punctuation"
+          />
+        </View>
+        <View style={styles.flex}>
+          <Campo
+            etiqueta="Odómetro"
+            unidad="km"
+            valor={odometro}
+            onChange={setOdometro}
+            placeholder={odometroActual !== null ? fmtNumero(odometroActual) : '120000'}
+            teclado="number-pad"
+          />
+        </View>
+      </View>
 
-              <View style={styles.fila}>
-                <View style={styles.flex}>
-                  <Campo
-                    etiqueta="Fecha"
-                    valor={fecha}
-                    onChange={setFecha}
-                    placeholder="DD/MM/AAAA"
-                    teclado="numbers-and-punctuation"
-                  />
-                </View>
-                <View style={styles.flex}>
-                  <Campo
-                    etiqueta="Odómetro (km)"
-                    valor={odometro}
-                    onChange={setOdometro}
-                    placeholder={odometroActual !== null ? fmtNumero(odometroActual) : 'Ej. 120000'}
-                    teclado="number-pad"
-                  />
-                </View>
-              </View>
+      <View style={styles.fila}>
+        <View style={styles.flex}>
+          <Campo
+            etiqueta="Costo"
+            unidad="MXN"
+            valor={costo}
+            onChange={setCosto}
+            placeholder="Opcional"
+            teclado="decimal-pad"
+          />
+        </View>
+        <View style={styles.flex}>
+          <Campo etiqueta="Taller" valor={taller} onChange={setTaller} placeholder="Opcional" />
+        </View>
+      </View>
 
-              <View style={styles.fila}>
-                <View style={styles.flex}>
-                  <Campo
-                    etiqueta="Costo (MXN)"
-                    valor={costo}
-                    onChange={setCosto}
-                    placeholder="Opcional"
-                    teclado="decimal-pad"
-                  />
-                </View>
-                <View style={styles.flex}>
-                  <Campo etiqueta="Taller" valor={taller} onChange={setTaller} placeholder="Opcional" />
-                </View>
-              </View>
+      <Campo
+        etiqueta="Notas"
+        valor={notas}
+        onChange={setNotas}
+        placeholder="Marca de aceite, piezas, garantía…"
+        multilinea
+      />
 
-              <Campo
-                etiqueta="Notas"
-                valor={notas}
-                onChange={setNotas}
-                placeholder="Marca de aceite, piezas, garantía…"
-                multilinea
-              />
+      {error && <Texto tono="rojo">{error}</Texto>}
 
-              {error && <Text style={styles.error}>{error}</Text>}
-
-              <Boton
-                texto={registro ? 'Guardar cambios' : 'Guardar servicio'}
-                onPress={onGuardar}
-                cargando={guardando}
-              />
-              <Boton texto="Cancelar" onPress={onCerrar} variante="secundario" />
-              {registro && onEliminar && (
-                <Boton
-                  texto="Eliminar servicio"
-                  variante="secundario"
-                  onPress={() => onEliminar(registro)}
-                />
-              )}
-            </ScrollView>
-          </KeyboardAvoidingView>
-        </SafeAreaView>
-      </SafeAreaProvider>
-    </Modal>
+      <Boton texto={registro ? 'Guardar cambios' : 'Guardar servicio'} onPress={onGuardar} cargando={guardando} />
+      {registro && onEliminar && (
+        <Boton texto="Eliminar servicio" variante="peligro" onPress={() => onEliminar(registro)} />
+      )}
+    </Hoja>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
-  scroll: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
-  titulo: { color: c.text, fontSize: 28, fontWeight: '700' },
   seccion: { gap: Spacing.two },
-  etiqueta: { color: c.textSecondary, fontSize: 14, fontWeight: '600' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   fila: { flexDirection: 'row', gap: Spacing.two },
-  error: { color: Palette.rojo, fontSize: 15, fontWeight: '600' },
 });

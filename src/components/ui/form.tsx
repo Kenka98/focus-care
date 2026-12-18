@@ -3,15 +3,13 @@ import {
   Pressable,
   StyleSheet,
   Switch,
-  Text,
   TextInput,
   View,
   type KeyboardTypeOptions,
 } from 'react-native';
 
-import { Colors, Palette, Spacing } from '@/constants/theme';
-
-const c = Colors.dark;
+import { Texto } from '@/components/ui/texto';
+import { Radio, Spacing, Tema } from '@/constants/theme';
 
 type CampoProps = {
   etiqueta: string;
@@ -20,9 +18,11 @@ type CampoProps = {
   placeholder?: string;
   teclado?: KeyboardTypeOptions;
   multilinea?: boolean;
+  /** Unidad a la derecha del campo (km, L, MXN). */
+  unidad?: string;
 };
 
-/** Campo de texto grande con etiqueta arriba. */
+/** Campo de texto grande con rótulo arriba. */
 export function Campo({
   etiqueta,
   valor,
@@ -30,20 +30,31 @@ export function Campo({
   placeholder,
   teclado = 'default',
   multilinea = false,
+  unidad,
 }: CampoProps) {
   return (
     <View style={styles.campo}>
-      <Text style={styles.etiqueta}>{etiqueta}</Text>
-      <TextInput
-        value={valor}
-        onChangeText={onChange}
-        placeholder={placeholder}
-        placeholderTextColor={c.textSecondary}
-        keyboardType={teclado}
-        multiline={multilinea}
-        style={[styles.input, multilinea && styles.inputMultilinea]}
-        selectionColor={Palette.primary}
-      />
+      <Texto variante="etiqueta" tono="sec">
+        {etiqueta}
+      </Texto>
+      <View style={[styles.caja, multilinea && styles.cajaMultilinea]}>
+        <TextInput
+          value={valor}
+          onChangeText={onChange}
+          placeholder={placeholder}
+          placeholderTextColor={Tema.textoTer}
+          keyboardType={teclado}
+          multiline={multilinea}
+          style={[styles.input, multilinea && styles.inputMultilinea]}
+          selectionColor={Tema.acento}
+          cursorColor={Tema.acento}
+        />
+        {unidad ? (
+          <Texto variante="cuerpoFuerte" tono="ter">
+            {unidad}
+          </Texto>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -55,7 +66,7 @@ type InterruptorProps = {
   onChange: (valor: boolean) => void;
 };
 
-/** Fila completa presionable con un Switch a la derecha. */
+/** Fila presionable con un Switch a la derecha. */
 export function Interruptor({ titulo, ayuda, valor, onChange }: InterruptorProps) {
   return (
     <Pressable
@@ -64,14 +75,18 @@ export function Interruptor({ titulo, ayuda, valor, onChange }: InterruptorProps
       accessibilityRole="switch"
       accessibilityState={{ checked: valor }}>
       <View style={styles.flex}>
-        <Text style={styles.textoSwitch}>{titulo}</Text>
-        {ayuda ? <Text style={styles.ayuda}>{ayuda}</Text> : null}
+        <Texto variante="cuerpoFuerte">{titulo}</Texto>
+        {ayuda ? (
+          <Texto variante="detalle" tono="sec">
+            {ayuda}
+          </Texto>
+        ) : null}
       </View>
       <Switch
         value={valor}
         onValueChange={onChange}
-        trackColor={{ true: Palette.primary, false: c.backgroundSelected }}
-        thumbColor={Palette.onPrimary}
+        trackColor={{ true: Tema.acento, false: Tema.borde }}
+        thumbColor={valor ? Tema.texto : Tema.textoSec}
       />
     </Pressable>
   );
@@ -81,12 +96,18 @@ type BotonProps = {
   texto: string;
   onPress: () => void;
   cargando?: boolean;
-  variante?: 'primario' | 'secundario';
+  variante?: 'primario' | 'secundario' | 'peligro';
 };
+
+const VARIANTE = {
+  primario: { fondo: Tema.acento, presionado: Tema.acentoPresionado, texto: Tema.sobreAcento, borde: Tema.acento },
+  secundario: { fondo: Tema.superficieAlta, presionado: Tema.presionado, texto: Tema.texto, borde: Tema.borde },
+  peligro: { fondo: 'transparent', presionado: 'rgba(240,68,56,0.12)', texto: Tema.rojo, borde: Tema.rojo },
+} as const;
 
 /** Botón grande (60 px de alto) para uso rápido. */
 export function Boton({ texto, onPress, cargando = false, variante = 'primario' }: BotonProps) {
-  const primario = variante === 'primario';
+  const v = VARIANTE[variante];
   return (
     <Pressable
       onPress={onPress}
@@ -94,14 +115,14 @@ export function Boton({ texto, onPress, cargando = false, variante = 'primario' 
       accessibilityRole="button"
       style={({ pressed }) => [
         styles.boton,
-        primario ? styles.botonPrimario : styles.botonSecundario,
-        (pressed || cargando) &&
-          (primario ? styles.botonPrimarioPresionado : styles.botonSecundarioPresionado),
+        { backgroundColor: pressed || cargando ? v.presionado : v.fondo, borderColor: v.borde },
       ]}>
       {cargando ? (
-        <ActivityIndicator color={primario ? Palette.onPrimary : c.text} />
+        <ActivityIndicator color={v.texto} />
       ) : (
-        <Text style={[styles.botonTexto, !primario && styles.botonTextoSecundario]}>{texto}</Text>
+        <Texto variante="subtitulo" color={v.texto}>
+          {texto}
+        </Texto>
       )}
     </Pressable>
   );
@@ -125,32 +146,40 @@ export function Chip({ texto, activo, onPress }: ChipProps) {
         activo && styles.chipActivo,
         pressed && !activo && styles.chipPresionado,
       ]}>
-      <Text style={[styles.chipTexto, activo && styles.chipTextoActivo]}>{texto}</Text>
+      <Texto variante="cuerpoFuerte" color={activo ? Tema.sobreAcento : Tema.texto} style={styles.chipTexto}>
+        {texto}
+      </Texto>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  campo: { gap: Spacing.one },
-  etiqueta: { color: c.textSecondary, fontSize: 14, fontWeight: '600' },
-  ayuda: { color: c.textSecondary, fontSize: 13, lineHeight: 18 },
-  input: {
-    backgroundColor: Palette.input,
-    borderColor: Palette.border,
+  campo: { gap: Spacing.one + 2 },
+  caja: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    backgroundColor: Tema.input,
+    borderColor: Tema.borde,
     borderWidth: 1,
-    borderRadius: 12,
-    color: c.text,
-    fontSize: 20,
-    fontWeight: '600',
-    minHeight: 56,
+    borderRadius: Radio.md,
+    minHeight: 58,
     paddingHorizontal: Spacing.three,
   },
+  cajaMultilinea: { alignItems: 'flex-start', minHeight: 96 },
+  input: {
+    flex: 1,
+    color: Tema.texto,
+    fontSize: 22,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+    paddingVertical: Spacing.two,
+  },
   inputMultilinea: {
-    minHeight: 88,
-    paddingTop: Spacing.three,
     fontSize: 16,
     fontWeight: '500',
+    paddingTop: Spacing.three,
     textAlignVertical: 'top',
   },
   filaSwitch: {
@@ -159,31 +188,24 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     minHeight: 56,
   },
-  textoSwitch: { color: c.text, fontSize: 18, fontWeight: '600' },
   boton: {
-    borderRadius: 14,
+    borderRadius: Radio.md,
+    borderWidth: 1,
     minHeight: 60,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.three,
   },
-  botonPrimario: { backgroundColor: Palette.primary },
-  botonPrimarioPresionado: { backgroundColor: Palette.primaryPressed },
-  botonSecundario: { backgroundColor: c.backgroundSelected },
-  botonSecundarioPresionado: { backgroundColor: Palette.border },
-  botonTexto: { color: Palette.onPrimary, fontSize: 20, fontWeight: '700' },
-  botonTextoSecundario: { color: c.text },
   chip: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: Spacing.three,
-    borderRadius: 999,
+    borderRadius: Radio.pill,
     borderWidth: 1,
-    borderColor: Palette.border,
-    backgroundColor: Palette.input,
+    borderColor: Tema.borde,
+    backgroundColor: Tema.input,
   },
-  chipActivo: { backgroundColor: Palette.primary, borderColor: Palette.primary },
-  chipPresionado: { backgroundColor: c.backgroundSelected },
-  chipTexto: { color: c.text, fontSize: 15, fontWeight: '600' },
-  chipTextoActivo: { color: Palette.onPrimary },
+  chipActivo: { backgroundColor: Tema.acento, borderColor: Tema.acento },
+  chipPresionado: { backgroundColor: Tema.superficieAlta },
+  chipTexto: { fontSize: 15 },
 });

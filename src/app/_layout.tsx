@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { initDb } from '../../db/database';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import { AnimatedSplashOverlay } from '@/components/splash-overlay';
 import AppTabs from '@/components/app-tabs';
 import { Colors, Palette, Spacing } from '@/constants/theme';
 import { useRecordatorios } from '@/hooks/use-recordatorios';

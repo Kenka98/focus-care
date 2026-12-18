@@ -38,6 +38,13 @@ App móvil personal para el cuidado y mantenimiento de un **Ford Focus 2015 SE H
 - `db/` -> Esquema SQLite y conexión (`database.ts`).
 - `services/` -> Capa de acceso a datos (`carRepository.ts`) y lógica pura sobre catálogos (`mantenimientoService.ts`, `triajeService.ts`, `checklistService.ts`).
 
+## Sistema de diseño ("tablero de auto")
+- Siempre modo oscuro: grafito (`Tema.fondo` #0E1013) + acento ámbar (`Tema.acento` #F5A524). Semáforo: `Tema.verde`, `Tema.amarillo`, `Tema.rojo`.
+- Tokens en `src/constants/theme.ts`: `Tema` (colores), `Tipo` (escala tipográfica), `Radio`, `Spacing`. `Colors`/`Palette` son alias de compatibilidad; en código nuevo usar `Tema`.
+- Componentes base en `src/components/ui/`: `Pantalla` (estructura de cada pestaña), `Texto`, `Tarjeta`, `Stat`, `Medidor` y `BarraSegmentos` (tacómetro/LED sin SVG), `Hoja` (formularios modales), `BotonFlotante`, `Segmento`, `form.tsx` (`Campo`, `Boton`, `Chip`, `Interruptor`), `Icono`.
+- Formularios: en `Hoja` abierta con `BotonFlotante` "+" o al tocar un registro (edición). Reiniciar la hoja cambiando su `key`.
+- Ícono y splash: `scripts/generar-icono.swift` (CoreGraphics, sin dependencias). Ver comentario del script para regenerar.
+
 ## Gestor de paquetes
 - Usar **pnpm** (`pnpm-lock.yaml`). No usar npm/yarn ni crear `package-lock.json`.
 - Instalar dependencias de Expo con `pnpm expo install <paquete>`.

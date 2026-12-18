@@ -1,18 +1,17 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { Colors, Palette } from '@/constants/theme';
-
-const colors = Colors.dark;
+import { Tema } from '@/constants/theme';
 
 export default function AppTabs() {
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundSelected}
-      iconColor={{ default: colors.textSecondary, selected: Palette.primary }}
+      backgroundColor={Tema.superficie}
+      indicatorColor={Tema.acentoSuave}
+      rippleColor={Tema.presionado}
+      iconColor={{ default: Tema.textoTer, selected: Tema.acento }}
       labelStyle={{
-        default: { color: colors.textSecondary },
-        selected: { color: colors.text },
+        default: { color: Tema.textoTer, fontWeight: '600' },
+        selected: { color: Tema.texto, fontWeight: '800' },
       }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Resumen</NativeTabs.Trigger.Label>

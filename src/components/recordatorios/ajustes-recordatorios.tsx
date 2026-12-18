@@ -1,14 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Linking,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 
 import {
   enviarPrueba,
@@ -23,6 +14,7 @@ import {
 } from '../../../services/recordatoriosService';
 
 import { Boton, Chip, Interruptor } from '@/components/ui/form';
+import { Hoja } from '@/components/ui/hoja';
 import { Colors, Palette, Spacing } from '@/constants/theme';
 import { fmtFecha } from '@/utils/formato';
 
@@ -112,11 +104,7 @@ export function AjustesRecordatorios({ visible, onCerrar }: Props) {
   const semanal = plan.find((r) => r.tipo === 'semanal');
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onCerrar}>
-      <SafeAreaProvider>
-        <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-          <ScrollView contentContainerStyle={styles.scroll}>
-            <Text style={styles.titulo}>Recordatorios</Text>
+    <Hoja visible={visible} titulo="Recordatorios" onCerrar={onCerrar}>
             <Text style={styles.ayuda}>
               Avisos en tu teléfono cuando se acerque un servicio, la garantía de la batería esté por
               vencer y para tu checklist semanal. Todo se calcula en el teléfono, sin internet.
@@ -236,22 +224,18 @@ export function AjustesRecordatorios({ visible, onCerrar }: Props) {
             )}
 
             <Boton texto="Listo" onPress={onCerrar} />
-          </ScrollView>
-        </SafeAreaView>
-      </SafeAreaProvider>
-    </Modal>
+    </Hoja>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: c.background },
-  scroll: { padding: Spacing.three, gap: Spacing.three, paddingBottom: Spacing.five },
-  titulo: { color: c.text, fontSize: 28, fontWeight: '700' },
   ayuda: { color: c.textSecondary, fontSize: 14, lineHeight: 20 },
-  etiqueta: { color: c.textSecondary, fontSize: 14, fontWeight: '700', textTransform: 'uppercase' },
+  etiqueta: { color: c.textSecondary, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' },
   tarjeta: {
     backgroundColor: c.backgroundElement,
-    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Palette.border,
+    borderRadius: 20,
     padding: Spacing.three,
     gap: Spacing.two,
   },

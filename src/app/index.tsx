@@ -1,7 +1,6 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import {
   calcularRendimientoKmL,
@@ -14,19 +13,22 @@ import {
 import {
   calcularEstadoServicios,
   estadoBateria,
+  nombreServicio,
   VEHICULO,
   type EstadoServicio,
 } from '../../services/mantenimientoService';
 import { obtenerPreferencias } from '../../services/recordatoriosService';
 
-import { Barra, Insignia, NIVEL, textoEstado } from '@/components/mantenimiento/estado-ui';
+import { Insignia, NIVEL, textoEstado } from '@/components/mantenimiento/estado-ui';
 import { AjustesRecordatorios } from '@/components/recordatorios/ajustes-recordatorios';
-import { Boton } from '@/components/ui/form';
 import { Icono } from '@/components/ui/icono';
-import { BottomTabInset, Colors, Palette, Spacing } from '@/constants/theme';
-import { fmtDuracion, fmtFecha, fmtMxn, fmtNumero } from '@/utils/formato';
-
-const c = Colors.dark;
+import { Medidor } from '@/components/ui/medidor';
+import { Pantalla } from '@/components/ui/pantalla';
+import { Stat } from '@/components/ui/stat';
+import { Tarjeta } from '@/components/ui/tarjeta';
+import { Texto } from '@/components/ui/texto';
+import { Radio, Spacing, Tema } from '@/constants/theme';
+import { fmtDuracion, fmtMxn, fmtNumero } from '@/utils/formato';
 
 type EstadoGeneral = { color: string; titulo: string; detalle: string | null };
 
@@ -38,29 +40,21 @@ function estadoGeneral(estados: EstadoServicio[]): EstadoGeneral {
   const plural = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`;
 
   const detalle =
-    sinRegistro > 0
-      ? `${plural(sinRegistro, 'servicio', 'servicios')} sin registro. Captúralos en Mantenimiento.`
+    sinRegistro > 0 && sinRegistro < estados.length
+      ? `${plural(sinRegistro, 'servicio', 'servicios')} sin registro`
       : null;
 
   if (vencidos > 0)
-    return {
-      color: Palette.rojo,
-      titulo: plural(vencidos, 'servicio vencido', 'servicios vencidos'),
-      detalle,
-    };
+    return { color: Tema.rojo, titulo: plural(vencidos, 'servicio vencido', 'servicios vencidos'), detalle };
   if (proximos > 0)
-    return {
-      color: Palette.amarillo,
-      titulo: plural(proximos, 'servicio próximo', 'servicios próximos'),
-      detalle,
-    };
+    return { color: Tema.amarillo, titulo: plural(proximos, 'servicio próximo', 'servicios próximos'), detalle };
   if (sinRegistro === estados.length)
     return {
-      color: c.textSecondary,
+      color: Tema.textoTer,
       titulo: 'Captura tu historial',
       detalle: 'Registra el último servicio de cada tipo para recibir alertas.',
     };
-  return { color: Palette.verde, titulo: 'Todo al corriente', detalle };
+  return { color: Tema.verde, titulo: 'Todo al corriente', detalle };
 }
 
 function gastoDelMes(cargas: CargaGasolina[], hoy = new Date()): number {
@@ -115,235 +109,239 @@ export default function ResumenScreen() {
   const general = estadoGeneral(estados);
   // Ya vienen ordenados por urgencia; el primero con registro es el próximo a atender.
   const proximo = estados.find((e) => e.nivel !== 'sin_registro') ?? null;
-  const ultimaCarga = cargas[0] ?? null;
+
+  const tendencia =
+    rendimiento.ultimoKmL !== null && rendimiento.promedioKmL !== null && rendimiento.tramos.length > 1
+      ? rendimiento.ultimoKmL - rendimiento.promedioKmL
+      : null;
+
+  const abrirAjustes = () => {
+    setAjustesKey((k) => k + 1);
+    setAjustesAbiertos(true);
+  };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View>
-          <Text style={styles.titulo}>
-            {VEHICULO.marca} {VEHICULO.modelo} {VEHICULO.anio}
-          </Text>
-          <Text style={styles.ayuda}>
-            {VEHICULO.version} · 2.0L
-          </Text>
-        </View>
+    <Pantalla
+      titulo="Resumen"
+      antetitulo={`${VEHICULO.marca} ${VEHICULO.modelo} ${VEHICULO.anio} · SE 2.0L`}
+      derecha={
+        <Pressable
+          onPress={abrirAjustes}
+          accessibilityRole="button"
+          accessibilityLabel={recordatoriosActivos ? 'Recordatorios activados' : 'Configurar recordatorios'}
+          style={({ pressed }) => [styles.campana, pressed && styles.campanaPresionada]}>
+          <Icono
+            icono={
+              recordatoriosActivos
+                ? { sf: 'bell.fill', md: 'notifications_active' }
+                : { sf: 'bell.slash', md: 'notifications_off' }
+            }
+            size={24}
+            color={recordatoriosActivos ? Tema.acento : Tema.textoSec}
+          />
+        </Pressable>
+      }
+      fuera={
+        <AjustesRecordatorios
+          key={ajustesKey}
+          visible={ajustesAbiertos}
+          onCerrar={() => {
+            setAjustesAbiertos(false);
+            void recargar();
+          }}
+        />
+      }>
+      {cargando ? (
+        <ActivityIndicator color={Tema.acento} />
+      ) : error ? (
+        <Texto tono="rojo">{error}</Texto>
+      ) : (
+        <>
+          {/* Tablero principal: odómetro + avance al próximo servicio */}
+          <Tarjeta onPress={() => router.navigate('/mantenimiento')} style={styles.tablero}>
+            <Medidor
+              tamano={250}
+              progreso={proximo?.progreso ?? null}
+              color={proximo ? NIVEL[proximo.nivel].color : Tema.acento}
+              zonaRoja>
+              <Texto variante="etiqueta" tono="sec">
+                Odómetro
+              </Texto>
+              <Texto variante="display" adjustsFontSizeToFit numberOfLines={1} style={styles.odometro}>
+                {odometro !== null ? fmtNumero(odometro) : '—'}
+              </Texto>
+              <Texto variante="cuerpoFuerte" tono="ter">
+                km
+              </Texto>
+            </Medidor>
 
-        {cargando ? (
-          <ActivityIndicator color={Palette.primary} />
-        ) : error ? (
-          <Text style={styles.error}>{error}</Text>
-        ) : (
-          <>
-            {/* Odómetro */}
-            <View style={styles.tarjeta}>
-              <Text style={styles.etiqueta}>Kilometraje actual</Text>
-              {odometro !== null ? (
-                <View style={styles.filaGrande}>
-                  <Text style={styles.valorGrande}>{fmtNumero(odometro)}</Text>
-                  <Text style={styles.unidadGrande}>km</Text>
-                </View>
-              ) : (
-                <Text style={styles.detalle}>
-                  Sin registro todavía. Se actualiza solo con cada carga o servicio.
-                </Text>
-              )}
-            </View>
-
-            {/* Estado general */}
-            <Pressable
-              onPress={() => router.navigate('/mantenimiento')}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.tarjeta,
-                styles.tarjetaEstado,
-                { borderLeftColor: general.color },
-                pressed && styles.presionado,
-              ]}>
-              <View style={styles.filaEstado}>
-                <View style={[styles.semaforo, { backgroundColor: general.color }]} />
-                <Text style={styles.estadoTitulo}>{general.titulo}</Text>
-              </View>
-              {general.detalle && <Text style={styles.detalle}>{general.detalle}</Text>}
-            </Pressable>
-
-            {/* Próximo servicio */}
-            {proximo && (
-              <Pressable
-                onPress={() => router.navigate('/mantenimiento')}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.tarjeta, pressed && styles.presionado]}>
-                <Text style={styles.etiqueta}>Próximo servicio</Text>
-                <View style={styles.filaArriba}>
-                  <Text style={[styles.nombre, styles.flex]}>{proximo.servicio.nombre}</Text>
+            {proximo ? (
+              <View style={styles.proximo}>
+                <View style={styles.filaCentro}>
+                  <Texto variante="etiqueta" tono="sec">
+                    Próximo · {nombreServicio(proximo.servicio.id, true)}
+                  </Texto>
                   <Insignia nivel={proximo.nivel} />
                 </View>
-                <Text
-                  style={[
-                    styles.estadoTexto,
-                    { color: proximo.nivel === 'ok' ? c.text : NIVEL[proximo.nivel].color },
-                  ]}>
+                <Texto
+                  variante="subtitulo"
+                  color={proximo.nivel === 'ok' ? Tema.texto : NIVEL[proximo.nivel].color}
+                  style={styles.centrado}>
                   {textoEstado(proximo)}
-                </Text>
-                {proximo.progreso !== null && (
-                  <Barra progreso={proximo.progreso} color={NIVEL[proximo.nivel].color} />
-                )}
-              </Pressable>
+                </Texto>
+              </View>
+            ) : (
+              <Texto variante="detalle" tono="sec" style={styles.centrado}>
+                {odometro === null
+                  ? 'Registra una carga o un servicio para empezar.'
+                  : 'Registra tus servicios para ver cuál sigue.'}
+              </Texto>
             )}
+          </Tarjeta>
 
-            {/* Gasolina */}
-            <Pressable
-              onPress={() => router.navigate('/gasolina')}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.tarjeta, pressed && styles.presionado]}>
-              <Text style={styles.etiqueta}>Gasolina</Text>
-              <View style={styles.filaStats}>
-                <Stat
-                  etiqueta="Último"
-                  valor={rendimiento.ultimoKmL !== null ? `${fmtNumero(rendimiento.ultimoKmL, 1)} km/L` : '—'}
-                />
-                <Stat
-                  etiqueta="Promedio"
-                  valor={rendimiento.promedioKmL !== null ? `${fmtNumero(rendimiento.promedioKmL, 1)} km/L` : '—'}
-                />
-                <Stat etiqueta="Este mes" valor={fmtMxn(gastoDelMes(cargas))} />
-              </View>
-              <Text style={styles.detalle}>
-                {ultimaCarga
-                  ? `Última carga: ${fmtFecha(ultimaCarga.fecha)} · ${fmtNumero(ultimaCarga.litros, 1)} L · ${ultimaCarga.gasolinera}`
-                  : 'Aún no hay cargas registradas.'}
-              </Text>
-            </Pressable>
-
-            {/* Batería */}
-            <Pressable
-              onPress={() => router.navigate('/mantenimiento')}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.tarjeta, pressed && styles.presionado]}>
-              <View style={styles.filaArriba}>
-                <Text style={styles.etiqueta}>Batería</Text>
-                <Insignia nivel={bateria.nivel} />
-              </View>
-              <Text style={styles.nombre}>{bateria.marca}</Text>
-              <Text style={styles.detalle}>
-                {bateria.diasRestantesGarantia > 0
-                  ? `Garantía: quedan ${fmtDuracion(bateria.diasRestantesGarantia)}`
-                  : 'Garantía vencida'}
-              </Text>
-            </Pressable>
-
-            {/* Recordatorios */}
-            <Pressable
-              onPress={() => {
-                setAjustesKey((k) => k + 1);
-                setAjustesAbiertos(true);
-              }}
-              accessibilityRole="button"
-              style={({ pressed }) => [styles.tarjeta, styles.filaRecordatorios, pressed && styles.presionado]}>
-              <Icono
-                icono={{ sf: 'bell.fill', md: 'notifications' }}
-                color={recordatoriosActivos ? Palette.primary : c.textSecondary}
-              />
-              <View style={styles.flex}>
-                <Text style={styles.nombre}>Recordatorios</Text>
-                <Text style={styles.detalle}>
-                  {recordatoriosActivos
-                    ? 'Activados. Toca para ver los próximos avisos.'
-                    : 'Desactivados. Toca para configurarlos.'}
-                </Text>
-              </View>
-              <Icono icono={{ sf: 'chevron.right', md: 'chevron_right' }} size={20} color={c.textSecondary} />
-            </Pressable>
-
-            {/* Acciones rápidas */}
-            <View style={styles.filaBotones}>
-              <View style={styles.flex}>
-                <Boton texto="Cargar gasolina" onPress={() => router.navigate('/gasolina')} />
-              </View>
-              <View style={styles.flex}>
-                <Boton
-                  texto="Servicio"
-                  variante="secundario"
-                  onPress={() => router.navigate('/mantenimiento')}
-                />
-              </View>
+          {/* Semáforo general */}
+          <Tarjeta franja={general.color} onPress={() => router.navigate('/mantenimiento')}>
+            <View style={styles.fila}>
+              <View style={[styles.luz, { backgroundColor: general.color, shadowColor: general.color }]} />
+              <Texto variante="subtitulo" style={styles.flex}>
+                {general.titulo}
+              </Texto>
+              <Icono icono={{ sf: 'chevron.right', md: 'chevron_right' }} size={20} color={Tema.textoTer} />
             </View>
-          </>
-        )}
-      </ScrollView>
+            {general.detalle && (
+              <Texto variante="detalle" tono="sec">
+                {general.detalle}
+              </Texto>
+            )}
+          </Tarjeta>
 
-      <AjustesRecordatorios
-        key={ajustesKey}
-        visible={ajustesAbiertos}
-        onCerrar={() => {
-          setAjustesAbiertos(false);
-          void recargar();
-        }}
-      />
-    </SafeAreaView>
+          {/* Gasolina */}
+          <Pressable
+            onPress={() => router.navigate('/gasolina')}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.filaStats, pressed && styles.atenuado]}>
+            <Stat
+              etiqueta="Rendimiento"
+              valor={rendimiento.ultimoKmL !== null ? fmtNumero(rendimiento.ultimoKmL, 1) : '—'}
+              unidad="km/L"
+              color={Tema.acento}
+              pie={
+                tendencia !== null
+                  ? `${tendencia >= 0 ? '▲' : '▼'} ${fmtNumero(Math.abs(tendencia), 1)} vs promedio`
+                  : 'Última carga'
+              }
+              colorPie={tendencia === null ? undefined : tendencia >= 0 ? Tema.verde : Tema.rojo}
+            />
+            <Stat
+              etiqueta="Gasolina este mes"
+              valor={fmtMxn(gastoDelMes(cargas))}
+              pie={rendimiento.mxnPorKm !== null ? `${fmtMxn(rendimiento.mxnPorKm)} por km` : undefined}
+            />
+          </Pressable>
+
+          {/* Batería */}
+          <Tarjeta onPress={() => router.navigate('/mantenimiento')}>
+            <View style={styles.fila}>
+              <View style={styles.iconoCaja}>
+                <Icono
+                  icono={{ sf: 'minus.plus.batteryblock.fill', md: 'battery_charging_full' }}
+                  size={24}
+                  color={Tema.acento}
+                />
+              </View>
+              <View style={styles.flex}>
+                <Texto variante="cuerpoFuerte">{bateria.marca}</Texto>
+                <Texto variante="detalle" tono="sec">
+                  {bateria.diasRestantesGarantia > 0
+                    ? `Garantía: quedan ${fmtDuracion(bateria.diasRestantesGarantia)}`
+                    : 'Garantía vencida'}
+                </Texto>
+              </View>
+              <Insignia nivel={bateria.nivel} />
+            </View>
+          </Tarjeta>
+
+          {/* Accesos rápidos */}
+          <View style={styles.filaStats}>
+            <Acceso
+              icono={{ sf: 'fuelpump.fill', md: 'local_gas_station' }}
+              texto="Cargar gasolina"
+              ruta="/gasolina"
+            />
+            <Acceso
+              icono={{ sf: 'wrench.and.screwdriver.fill', md: 'build' }}
+              texto="Registrar servicio"
+              ruta="/mantenimiento"
+            />
+          </View>
+        </>
+      )}
+    </Pantalla>
   );
 }
 
-function Stat({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+function Acceso({ icono, texto, ruta }: { icono: { sf: string; md: string }; texto: string; ruta: Href }) {
   return (
-    <View style={styles.stat}>
-      <Text style={styles.etiqueta}>{etiqueta}</Text>
-      <Text style={styles.statValor} numberOfLines={1} adjustsFontSizeToFit>
-        {valor}
-      </Text>
-    </View>
+    <Pressable
+      onPress={() => router.navigate(ruta)}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.acceso, pressed && styles.accesoPresionado]}>
+      <Icono icono={icono} size={28} color={Tema.sobreAcento} />
+      <Texto variante="cuerpoFuerte" color={Tema.sobreAcento}>
+        {texto}
+      </Texto>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
-  scroll: {
-    padding: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.five,
-    gap: Spacing.three,
-  },
-  titulo: { color: c.text, fontSize: 32, fontWeight: '700' },
-  etiqueta: { color: c.textSecondary, fontSize: 14, fontWeight: '600' },
-  nombre: { color: c.text, fontSize: 18, fontWeight: '700' },
-  detalle: { color: c.textSecondary, fontSize: 14, lineHeight: 20 },
-  ayuda: { color: c.textSecondary, fontSize: 15 },
-  error: { color: Palette.rojo, fontSize: 15, fontWeight: '600' },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  filaCentro: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
+  filaStats: { flexDirection: 'row', gap: Spacing.two + 4 },
+  centrado: { textAlign: 'center' },
+  atenuado: { opacity: 0.8 },
 
-  tarjeta: {
-    backgroundColor: c.backgroundElement,
-    borderRadius: 16,
-    padding: Spacing.three,
-    gap: Spacing.two,
+  tablero: { alignItems: 'center', paddingVertical: Spacing.four, gap: Spacing.three },
+  odometro: { maxWidth: 170 },
+  proximo: { gap: Spacing.two, alignSelf: 'stretch' },
+
+  luz: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    shadowOpacity: 0.9,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 0 },
   },
-  presionado: { backgroundColor: c.backgroundSelected },
-  filaArriba: {
-    flexDirection: 'row',
+  iconoCaja: {
+    width: 44,
+    height: 44,
+    borderRadius: Radio.md,
+    backgroundColor: Tema.acentoSuave,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  campana: {
+    width: 48,
+    height: 48,
+    borderRadius: Radio.pill,
+    backgroundColor: Tema.superficie,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Tema.borde,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  campanaPresionada: { backgroundColor: Tema.presionado },
+
+  acceso: {
+    flex: 1,
+    minHeight: 92,
+    borderRadius: Radio.lg,
+    backgroundColor: Tema.acento,
+    padding: Spacing.three,
     justifyContent: 'space-between',
     gap: Spacing.two,
   },
-
-  filaGrande: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.two },
-  valorGrande: { color: c.text, fontSize: 52, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  unidadGrande: { color: c.textSecondary, fontSize: 22, fontWeight: '600' },
-
-  tarjetaEstado: { borderLeftWidth: 6 },
-  filaEstado: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  semaforo: { width: 16, height: 16, borderRadius: 8 },
-  estadoTitulo: { color: c.text, fontSize: 22, fontWeight: '700', flex: 1 },
-  estadoTexto: { fontSize: 16, fontWeight: '700' },
-
-  filaStats: { flexDirection: 'row', gap: Spacing.two },
-  stat: {
-    flex: 1,
-    backgroundColor: c.backgroundSelected,
-    borderRadius: 12,
-    padding: Spacing.two,
-    gap: Spacing.half,
-  },
-  statValor: { color: c.text, fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
-
-  filaBotones: { flexDirection: 'row', gap: Spacing.two },
-  filaRecordatorios: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  accesoPresionado: { backgroundColor: Tema.acentoPresionado },
 });

@@ -1,29 +1,32 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { Urgencia } from '../../../services/triajeService';
 
-import { Palette, Spacing } from '@/constants/theme';
+import { Texto } from '@/components/ui/texto';
+import { Radio, Spacing, Tema } from '@/constants/theme';
 
 export const URGENCIA: Record<Urgencia, { color: string; texto: string; etiqueta: string }> = {
-  rojo: { color: Palette.rojo, texto: '#FFFFFF', etiqueta: 'Detente' },
-  amarillo: { color: Palette.amarillo, texto: '#000000', etiqueta: 'Revisar pronto' },
-  verde: { color: Palette.verde, texto: '#FFFFFF', etiqueta: 'Puede esperar' },
+  rojo: { color: Tema.rojo, texto: '#FFFFFF', etiqueta: 'Detente' },
+  amarillo: { color: Tema.amarillo, texto: '#1A1400', etiqueta: 'Revisar pronto' },
+  verde: { color: Tema.verde, texto: '#04140B', etiqueta: 'Puede esperar' },
 };
 
 export function PildoraUrgencia({ urgencia }: { urgencia: Urgencia }) {
   const u = URGENCIA[urgencia];
   return (
     <View style={[styles.pildora, { backgroundColor: u.color }]}>
-      <Text style={[styles.texto, { color: u.texto }]}>{u.etiqueta}</Text>
+      <Texto variante="etiqueta" color={u.texto} style={styles.texto}>
+        {u.etiqueta}
+      </Texto>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   pildora: {
-    borderRadius: 999,
-    paddingVertical: Spacing.half,
-    paddingHorizontal: Spacing.two,
+    borderRadius: Radio.pill,
+    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.two + 2,
   },
-  texto: { fontSize: 13, fontWeight: '700' },
+  texto: { fontSize: 11, letterSpacing: 0.8 },
 });

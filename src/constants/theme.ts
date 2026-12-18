@@ -1,67 +1,40 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * Sistema de diseño de Focus Care — estilo "tablero de auto".
+ *
+ * Grafito oscuro + acento ámbar (como las luces del tablero) y semáforo
+ * verde/amarillo/rojo para urgencias. Siempre en modo oscuro.
+ *
+ * Usa `Tema`, `Tipo`, `Radio` y `Spacing` en componentes nuevos.
+ * `Colors` y `Palette` se conservan como alias para código existente.
  */
+import { Platform, type TextStyle } from 'react-native';
 
-import '@/global.css';
+export const Tema = {
+  // Superficies (de más profunda a más elevada)
+  fondo: '#0E1013',
+  superficie: '#171A1F',
+  superficieAlta: '#1F232A',
+  presionado: '#272C34',
+  borde: '#2A2F37',
+  input: '#121519',
 
-import { Platform } from 'react-native';
+  // Texto
+  texto: '#F2F4F7',
+  textoSec: '#9AA3AF',
+  textoTer: '#6B7380',
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  // Acento ámbar (botones principales, selección, datos destacados)
+  acento: '#F5A524',
+  acentoPresionado: '#D98E14',
+  sobreAcento: '#1A1300',
+  acentoSuave: 'rgba(245, 165, 36, 0.14)',
+
+  // Semáforo de urgencia
+  verde: '#32D583',
+  amarillo: '#FACC15',
+  rojo: '#F04438',
+  azul: '#4CA8FF',
 } as const;
-
-/** Colores de acento y semáforo de urgencia (pensados para modo oscuro). */
-export const Palette = {
-  primary: '#3C9FFE',
-  primaryPressed: '#2B7FD0',
-  onPrimary: '#FFFFFF',
-  verde: '#30A46C',
-  amarillo: '#F5B700',
-  rojo: '#E5484D',
-  border: '#2E3135',
-  input: '#17181A',
-} as const;
-
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
 
 export const Spacing = {
   half: 2,
@@ -73,5 +46,55 @@ export const Spacing = {
   six: 64,
 } as const;
 
+export const Radio = {
+  sm: 10,
+  md: 14,
+  lg: 20,
+  pill: 999,
+} as const;
+
+const numeros: TextStyle = { fontVariant: ['tabular-nums'] };
+
+/** Escala tipográfica. Los números usan cifras tabulares para que no "bailen". */
+export const Tipo = {
+  /** Número protagonista (odómetro, km/L). */
+  display: { fontSize: 52, lineHeight: 58, fontWeight: '800', letterSpacing: -1, ...numeros },
+  titulo: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.5 },
+  subtitulo: { fontSize: 20, lineHeight: 26, fontWeight: '700' },
+  cuerpoFuerte: { fontSize: 17, lineHeight: 23, fontWeight: '700' },
+  cuerpo: { fontSize: 16, lineHeight: 23, fontWeight: '500' },
+  detalle: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
+  /** Rótulo en mayúsculas, como las leyendas de un tablero. */
+  etiqueta: { fontSize: 12, lineHeight: 16, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' },
+  numero: { fontSize: 22, lineHeight: 28, fontWeight: '800', ...numeros },
+} satisfies Record<string, TextStyle>;
+
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+
+/** Espacio inferior para que el contenido no quede bajo el botón flotante. */
+export const EspacioBotonFlotante = 88;
+
+// ---------------------------------------------------------------------------
+// Alias de compatibilidad
+// ---------------------------------------------------------------------------
+
+export const Colors = {
+  dark: {
+    text: Tema.texto,
+    background: Tema.fondo,
+    backgroundElement: Tema.superficie,
+    backgroundSelected: Tema.superficieAlta,
+    textSecondary: Tema.textoSec,
+  },
+} as const;
+
+export const Palette = {
+  primary: Tema.acento,
+  primaryPressed: Tema.acentoPresionado,
+  onPrimary: Tema.sobreAcento,
+  verde: Tema.verde,
+  amarillo: Tema.amarillo,
+  rojo: Tema.rojo,
+  border: Tema.borde,
+  input: Tema.input,
+} as const;

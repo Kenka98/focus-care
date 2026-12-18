@@ -1,17 +1,6 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useState } from 'react';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import {
   eliminarChecklist,
@@ -30,13 +19,16 @@ import {
 } from '../../services/checklistService';
 
 import { PuntoRevision, type Respuesta } from '@/components/checklist/punto-revision';
-import { Barra } from '@/components/mantenimiento/estado-ui';
 import { PildoraUrgencia, URGENCIA } from '@/components/triaje/urgencia';
 import { Boton, Campo } from '@/components/ui/form';
-import { BottomTabInset, Colors, Palette, Spacing } from '@/constants/theme';
+import { Hoja } from '@/components/ui/hoja';
+import { BarraSegmentos, Medidor } from '@/components/ui/medidor';
+import { Pantalla } from '@/components/ui/pantalla';
+import { Tarjeta } from '@/components/ui/tarjeta';
+import { Texto } from '@/components/ui/texto';
+import { Spacing, Tema } from '@/constants/theme';
 import { fmtDuracion, fmtFecha, fmtNumero, parsearEntero } from '@/utils/formato';
 
-const c = Colors.dark;
 const MS_DIA = 24 * 60 * 60 * 1000;
 
 function haceCuanto(iso: string): string {
@@ -47,8 +39,6 @@ function haceCuanto(iso: string): string {
 }
 
 export default function ChecklistScreen() {
-  const scroll = useRef<ScrollViewInstance>(null);
-
   const [respuestas, setRespuestas] = useState<Record<string, Respuesta>>({});
   const [odometro, setOdometro] = useState('');
   const [odometroActual, setOdometroActual] = useState<number | null>(null);
@@ -56,6 +46,7 @@ export default function ChecklistScreen() {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<ResumenChecklist | null>(null);
+  const [hojaAbierta, setHojaAbierta] = useState(false);
   /** Revisión del historial que se está corrigiendo; `null` = revisión nueva. */
   const [editando, setEditando] = useState<Checklist | null>(null);
 
@@ -79,9 +70,10 @@ export default function ChecklistScreen() {
   const total = PUNTOS.length;
   const faltan = total - revisados;
   const ultimo = historial[0] ?? null;
+  const resumenUltimo = ultimo ? resumirChecklist(ultimo) : null;
+  const enProgreso = revisados > 0 && !editando;
 
   function responder(id: string, ok: boolean) {
-    setResultado(null);
     setRespuestas((r) => ({ ...r, [id]: { ok, nota: r[id]?.nota ?? '' } }));
   }
 
@@ -94,6 +86,12 @@ export default function ChecklistScreen() {
     setOdometro('');
     setError(null);
     setEditando(null);
+  }
+
+  function iniciar() {
+    setResultado(null);
+    setError(null);
+    setHojaAbierta(true);
   }
 
   function editar(ch: Checklist) {
@@ -109,7 +107,13 @@ export default function ChecklistScreen() {
     setEditando(ch);
     setResultado(null);
     setError(null);
-    scroll.current?.scrollTo({ y: 0, animated: true });
+    setHojaAbierta(true);
+  }
+
+  function cerrarHoja() {
+    setHojaAbierta(false);
+    // Una edición sin guardar se descarta; una revisión nueva se conserva para continuarla.
+    if (editando) reiniciar();
   }
 
   async function onGuardar() {
@@ -136,7 +140,7 @@ export default function ChecklistScreen() {
       });
       setResultado(resumirItems(items));
       reiniciar();
-      scroll.current?.scrollTo({ y: 0, animated: true });
+      setHojaAbierta(false);
       await recargar();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -152,7 +156,6 @@ export default function ChecklistScreen() {
         text: 'Eliminar',
         style: 'destructive',
         onPress: () => {
-          if (editando?.id === ch.id) reiniciar();
           void eliminarChecklist(ch.id).then(recargar);
         },
       },
@@ -160,52 +163,30 @@ export default function ChecklistScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          ref={scroll}
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled">
-          <View style={styles.encabezado}>
-            <Text style={styles.titulo}>Checklist</Text>
-            <Text style={styles.ayuda}>{CHECKLIST_RECOMENDACION}</Text>
-            <Text style={styles.ultimo}>
-              {ultimo ? `Última revisión: ${haceCuanto(ultimo.fecha)}` : 'Aún no has hecho ninguna revisión.'}
-            </Text>
-          </View>
-
-          {resultado && <TarjetaResultado resumen={resultado} />}
-
-          {/* Progreso */}
-          <View style={[styles.tarjeta, editando && styles.tarjetaEditando]}>
-            {editando && (
-              <View style={styles.filaArriba}>
-                <Text style={styles.editandoTexto}>
-                  Editando revisión del {fmtFecha(editando.fecha)}
-                </Text>
-                <Pressable onPress={reiniciar} hitSlop={8} accessibilityRole="button">
-                  <Text style={styles.enlace}>Cancelar</Text>
-                </Pressable>
-              </View>
-            )}
-            <View style={styles.filaArriba}>
-              <Text style={styles.subtitulo}>
-                {revisados} de {total} revisados
-              </Text>
-              {revisados > 0 && !editando && (
-                <Pressable onPress={reiniciar} hitSlop={8} accessibilityRole="button">
-                  <Text style={styles.enlace}>Reiniciar</Text>
-                </Pressable>
-              )}
+    <Pantalla
+      titulo="Checklist"
+      fuera={
+        <Hoja
+          visible={hojaAbierta}
+          titulo={editando ? `Editar revisión · ${fmtFecha(editando.fecha)}` : 'Revisión de 5 minutos'}
+          onCerrar={cerrarHoja}>
+          <Tarjeta>
+            <View style={styles.fila}>
+              <Texto variante="subtitulo" style={styles.flex}>
+                {revisados} de {total}
+              </Texto>
+              <Texto variante="etiqueta" tono="sec">
+                revisados
+              </Texto>
             </View>
-            <Barra progreso={revisados / total} color={Palette.primary} />
-          </View>
+            <BarraSegmentos progreso={revisados / total} color={Tema.acento} segmentos={total} />
+          </Tarjeta>
 
           {SECCIONES.map((s) => (
             <View key={s.id} style={styles.seccion}>
-              <Text style={styles.subtitulo}>{s.titulo}</Text>
+              <Texto variante="etiqueta" tono="acento">
+                {s.titulo}
+              </Texto>
               {s.items.map((p) => (
                 <PuntoRevision
                   key={p.id}
@@ -220,39 +201,78 @@ export default function ChecklistScreen() {
 
           <Campo
             etiqueta="Odómetro (opcional)"
+            unidad="km"
             valor={odometro}
             onChange={setOdometro}
             teclado="number-pad"
-            placeholder={odometroActual !== null ? `Último: ${fmtNumero(odometroActual)} km` : 'Ej. 120500'}
+            placeholder={odometroActual !== null ? fmtNumero(odometroActual) : '120500'}
           />
 
-          {error && <Text style={styles.error}>{error}</Text>}
+          {error && <Texto tono="rojo">{error}</Texto>}
           <Boton
             texto={editando ? 'Guardar cambios' : 'Guardar revisión'}
             onPress={onGuardar}
             cargando={guardando}
           />
-
-          {/* Historial */}
-          <Text style={styles.subtitulo}>Historial</Text>
-          {historial.length === 0 ? (
-            <Text style={styles.ayuda}>Las revisiones guardadas aparecerán aquí.</Text>
-          ) : (
-            <>
-              {historial.map((ch) => (
-                <FilaHistorial
-                  key={ch.id}
-                  checklist={ch}
-                  onEditar={() => editar(ch)}
-                  onLongPress={() => onEliminar(ch)}
-                />
-              ))}
-              <Text style={styles.ayudaCentro}>Toca una revisión para ver detalles o editarla; mantenla presionada para eliminarla.</Text>
-            </>
+          {!editando && revisados > 0 && (
+            <Boton texto="Empezar de cero" variante="secundario" onPress={reiniciar} />
           )}
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+        </Hoja>
+      }>
+      <Texto variante="detalle" tono="sec">
+        {CHECKLIST_RECOMENDACION}
+      </Texto>
+
+      {/* Tablero: estado de la última revisión */}
+      <Tarjeta style={styles.tablero}>
+        <Medidor
+          tamano={190}
+          progreso={resumenUltimo ? resumenUltimo.bien / resumenUltimo.revisados : null}
+          color={
+            resumenUltimo?.peorUrgencia ? URGENCIA[resumenUltimo.peorUrgencia].color : Tema.verde
+          }>
+          <Texto variante="etiqueta" tono="sec">
+            Última
+          </Texto>
+          <Texto variante="display" style={styles.numeroMedidor}>
+            {resumenUltimo ? `${resumenUltimo.bien}/${resumenUltimo.revisados}` : '—'}
+          </Texto>
+          <Texto variante="detalle" tono="ter">
+            {ultimo ? haceCuanto(ultimo.fecha) : 'sin revisiones'}
+          </Texto>
+        </Medidor>
+        <Boton
+          texto={enProgreso ? `Continuar revisión (${revisados}/${total})` : 'Iniciar revisión'}
+          onPress={iniciar}
+        />
+      </Tarjeta>
+
+      {resultado && <TarjetaResultado resumen={resultado} />}
+
+      {/* Historial */}
+      <Texto variante="etiqueta" tono="sec">
+        Historial
+      </Texto>
+      {historial.length === 0 ? (
+        <Texto variante="detalle" tono="sec">
+          Las revisiones guardadas aparecerán aquí.
+        </Texto>
+      ) : (
+        <>
+          {historial.map((ch) => (
+            <FilaHistorial
+              key={ch.id}
+              checklist={ch}
+              onEditar={() => editar(ch)}
+              onLongPress={() => onEliminar(ch)}
+            />
+          ))}
+          <Texto variante="detalle" tono="ter" style={styles.centrado}>
+            Toca una revisión para ver detalles o editarla; mantenla presionada para eliminarla.
+          </Texto>
+        </>
+      )}
+    </Pantalla>
   );
 }
 
@@ -267,8 +287,12 @@ function ListaFallas({ resumen }: { resumen: ResumenChecklist }) {
         <View key={f.id} style={styles.falla}>
           <View style={[styles.punto, { backgroundColor: URGENCIA[f.urgencia].color }]} />
           <View style={styles.flex}>
-            <Text style={styles.fallaTexto}>{f.texto}</Text>
-            {f.nota && <Text style={styles.ayuda}>{f.nota}</Text>}
+            <Texto variante="cuerpoFuerte">{f.texto}</Texto>
+            {f.nota && (
+              <Texto variante="detalle" tono="sec">
+                {f.nota}
+              </Texto>
+            )}
           </View>
         </View>
       ))}
@@ -278,26 +302,26 @@ function ListaFallas({ resumen }: { resumen: ResumenChecklist }) {
 
 function TarjetaResultado({ resumen }: { resumen: ResumenChecklist }) {
   const todoBien = resumen.fallas.length === 0;
-  const color = todoBien ? Palette.verde : URGENCIA[resumen.peorUrgencia ?? 'amarillo'].color;
+  const color = todoBien ? Tema.verde : URGENCIA[resumen.peorUrgencia ?? 'amarillo'].color;
   return (
-    <View style={[styles.tarjeta, styles.resultado, { borderColor: color }]}>
-      <Text style={[styles.resultadoTitulo, { color }]}>
+    <Tarjeta borde={color}>
+      <Texto variante="subtitulo" color={color}>
         {todoBien
           ? 'Revisión guardada: todo bien'
           : `Revisión guardada: ${resumen.fallas.length} ${resumen.fallas.length === 1 ? 'punto' : 'puntos'} por atender`}
-      </Text>
+      </Texto>
       {!todoBien && (
         <>
           <ListaFallas resumen={resumen} />
           {resumen.peorUrgencia === 'rojo' && (
-            <Text style={styles.ayuda}>
+            <Texto variante="detalle" tono="sec">
               Hay puntos críticos (frenos, llantas o testigos). Revísalos antes de manejar; usa el
               Triaje para orientarte.
-            </Text>
+            </Texto>
           )}
         </>
       )}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -315,91 +339,56 @@ function FilaHistorial({
   const hayFallas = resumen.fallas.length > 0;
 
   return (
-    <Pressable
-      onPress={() => setAbierto((a) => !a)}
-      accessibilityRole="button"
-      accessibilityState={{ expanded: abierto }}
-      onLongPress={onLongPress}
-      style={({ pressed }) => [styles.tarjeta, pressed && styles.presionado]}>
-      <View style={styles.filaArriba}>
-        <Text style={styles.detalle}>
+    <Tarjeta onPress={() => setAbierto((a) => !a)} onLongPress={onLongPress}>
+      <View style={styles.fila}>
+        <Texto variante="etiqueta" tono="sec" style={styles.flex}>
           {fmtFecha(checklist.fecha)}
           {checklist.odometroKm !== null ? ` · ${fmtNumero(checklist.odometroKm)} km` : ''}
-        </Text>
+        </Texto>
         {resumen.peorUrgencia ? (
           <PildoraUrgencia urgencia={resumen.peorUrgencia} />
         ) : (
-          <Text style={styles.badgeOk}>Todo bien</Text>
+          <View style={styles.ok}>
+            <Texto variante="etiqueta" color="#04140B" style={styles.okTexto}>
+              Todo bien
+            </Texto>
+          </View>
         )}
       </View>
-      <Text style={styles.fallaTexto}>
+      <Texto variante="cuerpoFuerte">
         {resumen.bien} de {resumen.revisados} bien
         {hayFallas ? ` · ${resumen.fallas.length} por atender` : ''}
-      </Text>
-      {!abierto && <Text style={styles.enlace}>{hayFallas ? 'Ver detalles' : 'Toca para editar'}</Text>}
+      </Texto>
+      {!abierto && (
+        <Texto variante="detalle" tono="acento">
+          {hayFallas ? 'Ver detalles' : 'Toca para editar'}
+        </Texto>
+      )}
       {abierto && (
         <>
           {hayFallas && <ListaFallas resumen={resumen} />}
           <Boton texto="Editar revisión" variante="secundario" onPress={onEditar} />
         </>
       )}
-    </Pressable>
+    </Tarjeta>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Estilos
-// ---------------------------------------------------------------------------
-
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
-  scroll: {
-    padding: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.five,
-    gap: Spacing.three,
-  },
-  encabezado: { gap: Spacing.one },
-  titulo: { color: c.text, fontSize: 32, fontWeight: '700' },
-  subtitulo: { color: c.text, fontSize: 20, fontWeight: '700' },
-  ayuda: { color: c.textSecondary, fontSize: 14, lineHeight: 20 },
-  ayudaCentro: { color: c.textSecondary, fontSize: 13, textAlign: 'center' },
-  ultimo: { color: Palette.primary, fontSize: 15, fontWeight: '700' },
-  detalle: { color: c.textSecondary, fontSize: 14, fontWeight: '600' },
-  enlace: { color: Palette.primary, fontSize: 15, fontWeight: '700' },
-  error: { color: Palette.rojo, fontSize: 15, fontWeight: '600' },
-
-  tarjeta: {
-    backgroundColor: c.backgroundElement,
-    borderRadius: 16,
-    padding: Spacing.three,
-    gap: Spacing.two,
-  },
-  presionado: { backgroundColor: c.backgroundSelected },
-  filaArriba: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
-  },
+  centrado: { textAlign: 'center' },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   seccion: { gap: Spacing.two },
-
-  resultado: { borderWidth: 2 },
-  tarjetaEditando: { borderWidth: 2, borderColor: Palette.primary },
-  editandoTexto: { color: Palette.primary, fontSize: 15, fontWeight: '700', flex: 1 },
-  resultadoTitulo: { fontSize: 18, fontWeight: '800' },
+  tablero: { alignItems: 'center', paddingVertical: Spacing.four, gap: Spacing.three },
+  numeroMedidor: { fontSize: 40, lineHeight: 46 },
   fallas: { gap: Spacing.two },
   falla: { flexDirection: 'row', gap: Spacing.two, alignItems: 'flex-start' },
   punto: { width: 10, height: 10, borderRadius: 5, marginTop: 7 },
-  fallaTexto: { color: c.text, fontSize: 16, fontWeight: '600', lineHeight: 22 },
-  badgeOk: {
-    color: '#FFFFFF',
-    backgroundColor: Palette.verde,
+  ok: {
+    backgroundColor: Tema.verde,
     borderRadius: 999,
-    overflow: 'hidden',
-    paddingVertical: Spacing.half,
-    paddingHorizontal: Spacing.two,
-    fontSize: 13,
-    fontWeight: '700',
+    paddingVertical: Spacing.one,
+    paddingHorizontal: Spacing.two + 2,
   },
+  okTexto: { fontSize: 11, letterSpacing: 0.8 },
 });

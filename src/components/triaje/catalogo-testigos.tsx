@@ -100,7 +100,9 @@ const styles = StyleSheet.create({
   filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginBottom: Spacing.one },
   tarjeta: {
     backgroundColor: c.backgroundElement,
-    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Palette.border,
+    borderRadius: 20,
     padding: Spacing.three,
     gap: Spacing.three,
   },
@@ -118,8 +120,9 @@ const styles = StyleSheet.create({
   detalle: { gap: Spacing.one },
   seccion: {
     color: c.textSecondary,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginTop: Spacing.one,
   },

@@ -1,7 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import {
   eliminarMantenimiento,
@@ -17,19 +16,26 @@ import {
   type EstadoServicio,
 } from '../../services/mantenimientoService';
 
-import { Barra, Insignia, NIVEL, textoEstado } from '@/components/mantenimiento/estado-ui';
+import { Insignia, NIVEL, textoEstado } from '@/components/mantenimiento/estado-ui';
 import { FormularioServicio } from '@/components/mantenimiento/formulario-servicio';
-import { Boton } from '@/components/ui/form';
-import { BottomTabInset, Colors, Palette, Spacing } from '@/constants/theme';
+import { BotonFlotante } from '@/components/ui/boton-flotante';
+import { Icono } from '@/components/ui/icono';
+import { BarraSegmentos } from '@/components/ui/medidor';
+import { Pantalla } from '@/components/ui/pantalla';
+import { Segmento } from '@/components/ui/segmento';
+import { Tarjeta } from '@/components/ui/tarjeta';
+import { Texto } from '@/components/ui/texto';
+import { Radio, Spacing, Tema } from '@/constants/theme';
 import { fmtDuracion, fmtFecha, fmtMesAnio, fmtMxn, fmtNumero } from '@/utils/formato';
 
-const c = Colors.dark;
+type Vista = 'estado' | 'historial';
 
 export default function MantenimientoScreen() {
   const [historial, setHistorial] = useState<Mantenimiento[]>([]);
   const [odometro, setOdometro] = useState<number | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [vista, setVista] = useState<Vista>('estado');
 
   const [formAbierto, setFormAbierto] = useState(false);
   const [formKey, setFormKey] = useState(0);
@@ -60,6 +66,7 @@ export default function MantenimientoScreen() {
 
   const vencidos = estados.filter((e) => e.nivel === 'vencido').length;
   const proximos = estados.filter((e) => e.nivel === 'proximo').length;
+  const alCorriente = estados.filter((e) => e.nivel === 'ok').length;
 
   function abrirFormulario(tipo: string | null, registro: Mantenimiento | null = null) {
     setTipoInicial(tipo);
@@ -87,107 +94,114 @@ export default function MantenimientoScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View>
-          <Text style={styles.titulo}>Mantenimiento</Text>
-          <Text style={styles.ayuda}>
-            {odometro !== null
-              ? `Odómetro actual: ${fmtNumero(odometro)} km`
-              : 'Sin odómetro todavía: registra una carga o un servicio.'}
-          </Text>
-        </View>
+    <Pantalla
+      titulo="Mantenimiento"
+      conBotonFlotante
+      fuera={
+        <>
+          <BotonFlotante etiqueta="Registrar servicio" onPress={() => abrirFormulario(null)} />
+          <FormularioServicio
+            key={formKey}
+            visible={formAbierto}
+            tipoInicial={tipoInicial}
+            registro={registroEditar}
+            odometroActual={odometro}
+            onEliminar={onEliminar}
+            onCerrar={() => setFormAbierto(false)}
+            onGuardado={() => {
+              setFormAbierto(false);
+              void recargar();
+            }}
+          />
+        </>
+      }>
+      {/* Contadores tipo tablero */}
+      <View style={styles.contadores}>
+        <Contador valor={vencidos} etiqueta="Vencidos" color={Tema.rojo} />
+        <Contador valor={proximos} etiqueta="Próximos" color={Tema.amarillo} />
+        <Contador valor={alCorriente} etiqueta="Al día" color={Tema.verde} />
+      </View>
+      <Texto variante="detalle" tono="sec">
+        {odometro !== null
+          ? `Odómetro actual: ${fmtNumero(odometro)} km`
+          : 'Sin odómetro todavía: registra una carga o un servicio.'}
+      </Texto>
 
-        <Boton texto="Registrar servicio" onPress={() => abrirFormulario(null)} />
-
-        {cargando ? (
-          <ActivityIndicator color={Palette.primary} />
-        ) : error ? (
-          <Text style={styles.error}>{error}</Text>
-        ) : (
-          <>
-            {/* Alertas */}
-            {(vencidos > 0 || proximos > 0) && (
-              <View style={styles.filaAlertas}>
-                {vencidos > 0 && (
-                  <Text style={[styles.alerta, { backgroundColor: Palette.rojo }]}>
-                    {vencidos} {vencidos === 1 ? 'vencido' : 'vencidos'}
-                  </Text>
-                )}
-                {proximos > 0 && (
-                  <Text style={[styles.alerta, styles.alertaOscura, { backgroundColor: Palette.amarillo }]}>
-                    {proximos} {proximos === 1 ? 'próximo' : 'próximos'}
-                  </Text>
-                )}
-              </View>
-            )}
-
-            {/* Batería */}
-            <View style={styles.tarjeta}>
-              <View style={styles.filaArriba}>
-                <Text style={styles.subtitulo}>Batería</Text>
-                <Insignia nivel={bateria.nivel} />
-              </View>
-              <Text style={styles.nombre}>
-                {bateria.marca} · Grupo {bateria.grupo}
-              </Text>
-              <Text style={styles.detalle}>
-                Instalada en {fmtMesAnio(bateria.fechaInstalacion)}
-                {bateria.fechaAproximada ? ' (aprox.)' : ''}
-              </Text>
-              <Barra
-                progreso={bateria.progresoGarantia}
-                color={NIVEL[bateria.nivel].color}
-              />
-              <Text style={styles.detalle}>
-                {bateria.diasRestantesGarantia > 0
-                  ? `Garantía de reemplazo: quedan ${fmtDuracion(bateria.diasRestantesGarantia)} (vence ${fmtFecha(bateria.garantiaVence)})`
-                  : `Garantía vencida desde ${fmtFecha(bateria.garantiaVence)}`}
-              </Text>
-              <Text style={styles.ayuda}>Guarda el ticket de {bateria.tienda} para hacerla válida.</Text>
-            </View>
-
-            {/* Estado por servicio */}
-            <Text style={styles.subtitulo}>Servicios</Text>
-            {estados.map((e) => (
-              <TarjetaServicio key={e.servicio.id} estado={e} onPress={() => abrirFormulario(e.servicio.id)} />
-            ))}
-
-            {/* Historial */}
-            <Text style={styles.subtitulo}>Historial</Text>
-            {historial.length === 0 ? (
-              <Text style={styles.ayuda}>Aún no hay servicios registrados.</Text>
-            ) : (
-              <>
-                {historial.map((m) => (
-                  <FilaHistorial
-                    key={m.id}
-                    m={m}
-                    onPress={() => abrirFormulario(null, m)}
-                    onLongPress={() => onEliminar(m)}
-                  />
-                ))}
-                <Text style={styles.ayudaCentro}>Toca un servicio para editarlo; mantenlo presionado para eliminarlo.</Text>
-              </>
-            )}
-          </>
-        )}
-      </ScrollView>
-
-      <FormularioServicio
-        key={formKey}
-        visible={formAbierto}
-        tipoInicial={tipoInicial}
-        registro={registroEditar}
-        odometroActual={odometro}
-        onEliminar={onEliminar}
-        onCerrar={() => setFormAbierto(false)}
-        onGuardado={() => {
-          setFormAbierto(false);
-          void recargar();
-        }}
+      <Segmento
+        opciones={[
+          { id: 'estado', texto: 'Estado' },
+          { id: 'historial', texto: `Historial (${historial.length})` },
+        ]}
+        valor={vista}
+        onChange={setVista}
       />
-    </SafeAreaView>
+
+      {cargando ? (
+        <ActivityIndicator color={Tema.acento} />
+      ) : error ? (
+        <Texto tono="rojo">{error}</Texto>
+      ) : vista === 'estado' ? (
+        <>
+          {/* Batería */}
+          <Tarjeta>
+            <View style={styles.fila}>
+              <View style={styles.iconoCaja}>
+                <Icono
+                  icono={{ sf: 'minus.plus.batteryblock.fill', md: 'battery_charging_full' }}
+                  size={24}
+                  color={Tema.acento}
+                />
+              </View>
+              <View style={styles.flex}>
+                <Texto variante="cuerpoFuerte">
+                  {bateria.marca} · {bateria.grupo}
+                </Texto>
+                <Texto variante="detalle" tono="sec">
+                  Instalada en {fmtMesAnio(bateria.fechaInstalacion)}
+                  {bateria.fechaAproximada ? ' (aprox.)' : ''}
+                </Texto>
+              </View>
+              <Insignia nivel={bateria.nivel} />
+            </View>
+            <BarraSegmentos
+              progreso={1 - bateria.progresoGarantia}
+              color={NIVEL[bateria.nivel].color}
+            />
+            <Texto variante="detalle" tono="sec">
+              {bateria.diasRestantesGarantia > 0
+                ? `Garantía: quedan ${fmtDuracion(bateria.diasRestantesGarantia)} · vence ${fmtFecha(bateria.garantiaVence)}. Guarda el ticket de ${bateria.tienda}.`
+                : `Garantía vencida desde ${fmtFecha(bateria.garantiaVence)}`}
+            </Texto>
+          </Tarjeta>
+
+          {estados.map((e) => (
+            <TarjetaServicio
+              key={e.servicio.id}
+              estado={e}
+              onPress={() => abrirFormulario(e.servicio.id)}
+            />
+          ))}
+        </>
+      ) : historial.length === 0 ? (
+        <Texto variante="detalle" tono="sec">
+          Aún no hay servicios registrados. Toca + para agregar uno.
+        </Texto>
+      ) : (
+        <>
+          {historial.map((m) => (
+            <FilaHistorial
+              key={m.id}
+              m={m}
+              onPress={() => abrirFormulario(null, m)}
+              onLongPress={() => onEliminar(m)}
+            />
+          ))}
+          <Texto variante="detalle" tono="ter" style={styles.centrado}>
+            Toca un servicio para editarlo; mantenlo presionado para eliminarlo.
+          </Texto>
+        </>
+      )}
+    </Pantalla>
   );
 }
 
@@ -195,8 +209,23 @@ export default function MantenimientoScreen() {
 // Componentes
 // ---------------------------------------------------------------------------
 
+function Contador({ valor, etiqueta, color }: { valor: number; etiqueta: string; color: string }) {
+  const activo = valor > 0;
+  return (
+    <View style={[styles.contador, activo && { borderColor: color }]}>
+      <Texto variante="display" color={activo ? color : Tema.textoTer} style={styles.contadorNumero}>
+        {valor}
+      </Texto>
+      <Texto variante="etiqueta" tono={activo ? 'normal' : 'ter'}>
+        {etiqueta}
+      </Texto>
+    </View>
+  );
+}
+
 function TarjetaServicio({ estado, onPress }: { estado: EstadoServicio; onPress: () => void }) {
   const { servicio, ultimo, nivel, progreso } = estado;
+  const color = NIVEL[nivel].color;
   const intervalo = [
     servicio.intervaloKm ? `${fmtNumero(servicio.intervaloKm)} km` : null,
     servicio.intervaloMeses ? fmtDuracion(Math.round(servicio.intervaloMeses * 30.44)) : null,
@@ -205,28 +234,22 @@ function TarjetaServicio({ estado, onPress }: { estado: EstadoServicio; onPress:
     .join(' o ');
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityHint="Registrar este servicio"
-      style={({ pressed }) => [styles.tarjeta, pressed && styles.presionado]}>
-      <View style={styles.filaArriba}>
-        <Text style={[styles.nombre, styles.flex]} numberOfLines={2}>
+    <Tarjeta franja={color} onPress={onPress} accessibilityHint="Registrar este servicio">
+      <View style={styles.fila}>
+        <Texto variante="cuerpoFuerte" style={styles.flex} numberOfLines={2}>
           {servicio.nombre}
-        </Text>
+        </Texto>
         <Insignia nivel={nivel} />
       </View>
-      <Text style={[styles.estadoTexto, { color: nivel === 'ok' ? c.text : NIVEL[nivel].color }]}>
+      <Texto variante="cuerpoFuerte" color={nivel === 'ok' ? Tema.texto : color}>
         {textoEstado(estado)}
-      </Text>
-      {progreso !== null && <Barra progreso={progreso} color={NIVEL[nivel].color} />}
-      <Text style={styles.detalle}>
-        {ultimo
-          ? `Último: ${fmtFecha(ultimo.fecha)} · ${fmtNumero(ultimo.odometroKm)} km`
-          : 'Nunca registrado'}
-        {intervalo ? `\nCada ${intervalo}` : ''}
-      </Text>
-    </Pressable>
+      </Texto>
+      {progreso !== null && <BarraSegmentos progreso={progreso} color={color} />}
+      <Texto variante="detalle" tono="ter">
+        {ultimo ? `Último: ${fmtFecha(ultimo.fecha)} · ${fmtNumero(ultimo.odometroKm)} km` : 'Nunca registrado'}
+        {intervalo ? ` · cada ${intervalo}` : ''}
+      </Texto>
+    </Tarjeta>
   );
 }
 
@@ -242,73 +265,46 @@ function FilaHistorial({
   const titulo = m.tipo === TIPO_OTRO ? (m.descripcion ?? 'Otro servicio') : nombreServicio(m.tipo);
   const extras = [m.costoMxn !== null ? fmtMxn(m.costoMxn) : null, m.taller].filter(Boolean);
   return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      accessibilityRole="button"
-      accessibilityHint="Editar este servicio"
-      style={({ pressed }) => [styles.fila, pressed && styles.presionado]}>
-      <Text style={styles.detalle}>
+    <Tarjeta onPress={onPress} onLongPress={onLongPress} accessibilityHint="Editar este servicio">
+      <Texto variante="etiqueta" tono="sec">
         {fmtFecha(m.fecha)} · {fmtNumero(m.odometroKm)} km
-      </Text>
-      <Text style={styles.nombre}>{titulo}</Text>
-      {extras.length > 0 && <Text style={styles.detalle}>{extras.join(' · ')}</Text>}
-      {m.notas && <Text style={styles.ayuda}>{m.notas}</Text>}
-    </Pressable>
+      </Texto>
+      <Texto variante="cuerpoFuerte">{titulo}</Texto>
+      {extras.length > 0 && (
+        <Texto variante="detalle" tono="acento">
+          {extras.join(' · ')}
+        </Texto>
+      )}
+      {m.notas && (
+        <Texto variante="detalle" tono="sec">
+          {m.notas}
+        </Texto>
+      )}
+    </Tarjeta>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Estilos
-// ---------------------------------------------------------------------------
-
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: c.background },
   flex: { flex: 1 },
-  scroll: {
-    padding: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.five,
-    gap: Spacing.three,
-  },
-  titulo: { color: c.text, fontSize: 32, fontWeight: '700' },
-  subtitulo: { color: c.text, fontSize: 20, fontWeight: '700' },
-  nombre: { color: c.text, fontSize: 17, fontWeight: '700' },
-  detalle: { color: c.textSecondary, fontSize: 14, lineHeight: 20 },
-  ayuda: { color: c.textSecondary, fontSize: 13, lineHeight: 18 },
-  ayudaCentro: { color: c.textSecondary, fontSize: 13, textAlign: 'center' },
-  error: { color: Palette.rojo, fontSize: 15, fontWeight: '600' },
-  estadoTexto: { fontSize: 16, fontWeight: '700' },
-
-  filaAlertas: { flexDirection: 'row', gap: Spacing.two },
-  alerta: {
-    color: Palette.onPrimary,
-    fontSize: 15,
-    fontWeight: '700',
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: 999,
-    overflow: 'hidden',
-  },
-  alertaOscura: { color: '#000000' },
-
-  tarjeta: {
-    backgroundColor: c.backgroundElement,
-    borderRadius: 16,
-    padding: Spacing.three,
-    gap: Spacing.two,
-  },
-  presionado: { backgroundColor: c.backgroundSelected },
-  filaArriba: {
-    flexDirection: 'row',
+  centrado: { textAlign: 'center' },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  contadores: { flexDirection: 'row', gap: Spacing.two + 4 },
+  contador: {
+    flex: 1,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.two,
+    paddingVertical: Spacing.three,
+    borderRadius: Radio.lg,
+    backgroundColor: Tema.superficie,
+    borderWidth: 1,
+    borderColor: Tema.borde,
   },
-
-  fila: {
-    backgroundColor: c.backgroundElement,
-    borderRadius: 16,
-    padding: Spacing.three,
-    gap: Spacing.half,
+  contadorNumero: { fontSize: 40, lineHeight: 46 },
+  iconoCaja: {
+    width: 44,
+    height: 44,
+    borderRadius: Radio.md,
+    backgroundColor: Tema.acentoSuave,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

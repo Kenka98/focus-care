@@ -191,8 +191,8 @@ const styles = StyleSheet.create({
   miga: { color: c.textSecondary, fontSize: 14, fontWeight: '600' },
 
   encabezado: { gap: Spacing.one },
-  paso: { color: Palette.primary, fontSize: 14, fontWeight: '700' },
-  pregunta: { color: c.text, fontSize: 26, fontWeight: '700', lineHeight: 32 },
+  paso: { color: Palette.primary, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' },
+  pregunta: { color: c.text, fontSize: 26, fontWeight: '800', lineHeight: 32 },
 
   opcion: {
     flexDirection: 'row',
@@ -201,25 +201,34 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: c.backgroundElement,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Palette.border,
   },
   opcionPresionada: { backgroundColor: c.backgroundSelected },
   opcionTexto: { flex: 1, color: c.text, fontSize: 18, fontWeight: '600', lineHeight: 24 },
 
-  banner: { borderRadius: 16, padding: Spacing.three, gap: Spacing.one },
+  banner: { borderRadius: 20, padding: Spacing.three, gap: Spacing.one },
   bannerEtiqueta: { fontSize: 22, fontWeight: '800', letterSpacing: 0.5 },
   bannerTexto: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
 
   titulo: { color: c.text, fontSize: 24, fontWeight: '700' },
   tarjeta: {
     backgroundColor: c.backgroundElement,
-    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Palette.border,
+    borderRadius: 20,
     padding: Spacing.three,
     gap: Spacing.two,
   },
   tarjetaMecanico: { borderWidth: 1, borderColor: Palette.primary },
-  seccion: { color: c.textSecondary, fontSize: 14, fontWeight: '700', textTransform: 'uppercase' },
+  seccion: {
+    color: c.textSecondary,
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase', },
   cuerpo: { color: c.text, fontSize: 16, lineHeight: 23 },
   cita: { color: c.text, fontSize: 17, lineHeight: 24, fontStyle: 'italic' },
 
