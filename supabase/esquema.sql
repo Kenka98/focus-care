@@ -113,6 +113,19 @@ create trigger trg_checklists_sync
   for each row execute function public.focus_care_antes_de_guardar();
 
 -- -----------------------------------------------------------------------------
+-- Permisos de la API (Data API). Los proyectos nuevos de Supabase no exponen
+-- automáticamente las tablas creadas por SQL: sin esto la app recibe
+-- "permission denied for table …". Solo usuarios con sesión; sin DELETE
+-- (borrado lógico). RLS (abajo) limita además cada fila a su dueño.
+-- -----------------------------------------------------------------------------
+
+grant usage on schema public to authenticated;
+grant select, insert, update
+  on public.mantenimientos, public.cargas_gasolina, public.checklists
+  to authenticated;
+revoke all on public.mantenimientos, public.cargas_gasolina, public.checklists from anon;
+
+-- -----------------------------------------------------------------------------
 -- Seguridad por filas (RLS): solo el dueño. Sin política DELETE (borrado lógico).
 -- -----------------------------------------------------------------------------
 
