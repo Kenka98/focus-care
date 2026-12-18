@@ -17,9 +17,12 @@ import {
   VEHICULO,
   type EstadoServicio,
 } from '../../services/mantenimientoService';
+import { obtenerUsuario } from '../../services/authService';
 import { obtenerPreferencias } from '../../services/recordatoriosService';
+import { supabaseConfigurado } from '../../services/supabase';
 
 import { Insignia, NIVEL, textoEstado } from '@/components/mantenimiento/estado-ui';
+import { CuentaRespaldo } from '@/components/cuenta/cuenta-respaldo';
 import { AjustesRecordatorios } from '@/components/recordatorios/ajustes-recordatorios';
 import { Icono } from '@/components/ui/icono';
 import { Medidor } from '@/components/ui/medidor';
@@ -28,6 +31,7 @@ import { Stat } from '@/components/ui/stat';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Texto } from '@/components/ui/texto';
 import { Radio, Spacing, Tema } from '@/constants/theme';
+import { useRecargarAlSincronizar } from '@/hooks/use-sincronizacion';
 import { fmtDuracion, fmtMxn, fmtNumero } from '@/utils/formato';
 
 type EstadoGeneral = { color: string; titulo: string; detalle: string | null };
@@ -57,13 +61,18 @@ function estadoGeneral(estados: EstadoServicio[]): EstadoGeneral {
   return { color: Tema.verde, titulo: 'Todo al corriente', detalle };
 }
 
-function gastoDelMes(cargas: CargaGasolina[], hoy = new Date()): number {
-  return cargas
-    .filter((carga) => {
-      const d = new Date(carga.fecha);
-      return d.getFullYear() === hoy.getFullYear() && d.getMonth() === hoy.getMonth();
-    })
-    .reduce((s, carga) => s + carga.totalMxn, 0);
+function esDelMes(iso: string, hoy = new Date()): boolean {
+  const d = new Date(iso);
+  return d.getFullYear() === hoy.getFullYear() && d.getMonth() === hoy.getMonth();
+}
+
+function gastoDelMes(cargas: CargaGasolina[]): number {
+  return cargas.filter((c) => esDelMes(c.fecha)).reduce((s, c) => s + c.totalMxn, 0);
+}
+
+/** Servicios, carwash y reparaciones con costo registrado este mes. */
+function gastoServiciosDelMes(historial: Mantenimiento[]): number {
+  return historial.filter((m) => esDelMes(m.fecha)).reduce((s, m) => s + (m.costoMxn ?? 0), 0);
 }
 
 export default function ResumenScreen() {
@@ -75,16 +84,21 @@ export default function ResumenScreen() {
   const [recordatoriosActivos, setRecordatoriosActivos] = useState(false);
   const [ajustesAbiertos, setAjustesAbiertos] = useState(false);
   const [ajustesKey, setAjustesKey] = useState(0);
+  const [enNube, setEnNube] = useState(false);
+  const [cuentaAbierta, setCuentaAbierta] = useState(false);
+  const [cuentaKey, setCuentaKey] = useState(0);
 
   const recargar = useCallback(async () => {
     try {
-      const [cg, h, o, prefs] = await Promise.all([
+      const [cg, h, o, prefs, usuario] = await Promise.all([
         obtenerCargas(),
         obtenerMantenimientos(),
         obtenerOdometroActual(),
         obtenerPreferencias(),
+        obtenerUsuario().catch(() => null),
       ]);
       setRecordatoriosActivos(prefs.activado);
+      setEnNube(usuario !== null);
       setCargas(cg);
       setHistorial(h);
       setOdometro(o);
@@ -101,12 +115,15 @@ export default function ResumenScreen() {
       void recargar();
     }, [recargar]),
   );
+  useRecargarAlSincronizar(recargar);
 
   const estados = useMemo(() => calcularEstadoServicios(historial, odometro), [historial, odometro]);
   const rendimiento = useMemo(() => calcularRendimientoKmL(cargas), [cargas]);
   const bateria = useMemo(() => estadoBateria(), []);
 
   const general = estadoGeneral(estados);
+  const gastoGasolina = gastoDelMes(cargas);
+  const gastoServicios = gastoServiciosDelMes(historial);
   // Ya vienen ordenados por urgencia; el primero con registro es el próximo a atender.
   const proximo = estados.find((e) => e.nivel !== 'sin_registro') ?? null;
 
@@ -125,6 +142,23 @@ export default function ResumenScreen() {
       titulo="Resumen"
       antetitulo={`${VEHICULO.marca} ${VEHICULO.modelo} ${VEHICULO.anio} · SE 2.0L`}
       derecha={
+        <View style={styles.acciones}>
+          {supabaseConfigurado && (
+            <Pressable
+              onPress={() => {
+                setCuentaKey((k) => k + 1);
+                setCuentaAbierta(true);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={enNube ? 'Cuenta y respaldo: activo' : 'Cuenta y respaldo'}
+              style={({ pressed }) => [styles.campana, pressed && styles.campanaPresionada]}>
+              <Icono
+                icono={enNube ? { sf: 'icloud.fill', md: 'cloud_done' } : { sf: 'icloud.slash', md: 'cloud_off' }}
+                size={24}
+                color={enNube ? Tema.acento : Tema.textoSec}
+              />
+            </Pressable>
+          )}
         <Pressable
           onPress={abrirAjustes}
           accessibilityRole="button"
@@ -140,16 +174,27 @@ export default function ResumenScreen() {
             color={recordatoriosActivos ? Tema.acento : Tema.textoSec}
           />
         </Pressable>
+        </View>
       }
       fuera={
-        <AjustesRecordatorios
-          key={ajustesKey}
-          visible={ajustesAbiertos}
-          onCerrar={() => {
-            setAjustesAbiertos(false);
-            void recargar();
-          }}
-        />
+        <>
+          <AjustesRecordatorios
+            key={ajustesKey}
+            visible={ajustesAbiertos}
+            onCerrar={() => {
+              setAjustesAbiertos(false);
+              void recargar();
+            }}
+          />
+          <CuentaRespaldo
+            key={`cuenta-${cuentaKey}`}
+            visible={cuentaAbierta}
+            onCerrar={() => {
+              setCuentaAbierta(false);
+              void recargar();
+            }}
+          />
+        </>
       }>
       {cargando ? (
         <ActivityIndicator color={Tema.acento} />
@@ -234,10 +279,24 @@ export default function ResumenScreen() {
             />
             <Stat
               etiqueta="Gasolina este mes"
-              valor={fmtMxn(gastoDelMes(cargas))}
+              valor={fmtMxn(gastoGasolina)}
               pie={rendimiento.mxnPorKm !== null ? `${fmtMxn(rendimiento.mxnPorKm)} por km` : undefined}
             />
           </Pressable>
+
+          {gastoServicios > 0 && (
+            <View style={styles.totalMes}>
+              <Texto variante="etiqueta" tono="sec">
+                Gasto total del mes
+              </Texto>
+              <Texto variante="cuerpoFuerte" tono="acento">
+                {fmtMxn(gastoGasolina + gastoServicios)}
+              </Texto>
+              <Texto variante="detalle" tono="ter" style={styles.flex} numberOfLines={1}>
+                gasolina + servicios y carwash
+              </Texto>
+            </View>
+          )}
 
           {/* Batería */}
           <Tarjeta onPress={() => router.navigate('/mantenimiento')}>
@@ -301,6 +360,13 @@ const styles = StyleSheet.create({
   filaStats: { flexDirection: 'row', gap: Spacing.two + 4 },
   centrado: { textAlign: 'center' },
   atenuado: { opacity: 0.8 },
+  totalMes: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.one,
+    marginTop: -Spacing.one,
+  },
 
   tablero: { alignItems: 'center', paddingVertical: Spacing.four, gap: Spacing.three },
   odometro: { maxWidth: 170 },
@@ -333,6 +399,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   campanaPresionada: { backgroundColor: Tema.presionado },
+  acciones: { flexDirection: 'row', gap: Spacing.two },
 
   acceso: {
     flex: 1,

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import {
   GASOLINERA_POR_DEFECTO,
@@ -8,15 +7,15 @@ import {
   type CargaGasolina,
 } from '../../../services/carRepository';
 
-import { Boton, Campo, Interruptor } from '@/components/ui/form';
+import { Boton, Campo, CampoFecha, CampoMoneda, CampoNumero, Interruptor } from '@/components/ui/form';
 import { Hoja } from '@/components/ui/hoja';
 import { Texto } from '@/components/ui/texto';
-import { Spacing } from '@/constants/theme';
 import {
   fechaCorta,
   fmtFecha,
   fmtMxn,
   fmtNumero,
+  numeroACampo,
   parsearDecimal,
   parsearEntero,
   parsearFechaCorta,
@@ -41,11 +40,12 @@ export function FormularioCarga({ visible, carga, cargas, onCerrar, onGuardado, 
   const ultimoOdometro = cargas[0]?.odometroKm ?? null;
   const fechaOriginal = carga ? fechaCorta(new Date(carga.fecha)) : null;
 
-  const [odometro, setOdometro] = useState(carga ? String(carga.odometroKm) : '');
-  const [litros, setLitros] = useState(carga ? String(carga.litros) : '');
-  const [total, setTotal] = useState(carga ? String(carga.totalMxn) : '');
+  const [odometro, setOdometro] = useState(numeroACampo(carga?.odometroKm, 0));
+  const [litros, setLitros] = useState(numeroACampo(carga?.litros, 3));
+  const [total, setTotal] = useState(numeroACampo(carga?.totalMxn, 2));
   const [gasolinera, setGasolinera] = useState(carga?.gasolinera ?? GASOLINERA_POR_DEFECTO);
   const [tanqueLleno, setTanqueLleno] = useState(carga?.tanqueLleno ?? true);
+  const [cargaAnteriorOmitida, setCargaAnteriorOmitida] = useState(carga?.cargaAnteriorOmitida ?? false);
   const [fecha, setFecha] = useState(fechaOriginal ?? fechaCorta());
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,6 +92,7 @@ export function FormularioCarga({ visible, carga, cargas, onCerrar, onGuardado, 
         totalMxn: totalNum,
         gasolinera,
         tanqueLleno,
+        cargaAnteriorOmitida,
       });
       onGuardado(carga ? 'Cambios guardados' : 'Carga guardada');
     } catch (e) {
@@ -106,36 +107,22 @@ export function FormularioCarga({ visible, carga, cargas, onCerrar, onGuardado, 
       visible={visible}
       titulo={carga ? `Editar carga · ${fmtFecha(carga.fecha)}` : 'Nueva carga'}
       onCerrar={onCerrar}>
-      <Campo
+      <CampoNumero
         etiqueta="Odómetro"
         unidad="km"
         valor={odometro}
         onChange={setOdometro}
-        teclado="number-pad"
-        placeholder={!carga && ultimoOdometro !== null ? `Mayor a ${fmtNumero(ultimoOdometro)}` : 'Ej. 120500'}
+        placeholder={!carga && ultimoOdometro !== null ? `Mayor a ${fmtNumero(ultimoOdometro)}` : '120,500'}
       />
-      <View style={styles.fila}>
-        <View style={styles.flex}>
-          <Campo
-            etiqueta="Litros"
-            unidad="L"
-            valor={litros}
-            onChange={setLitros}
-            teclado="decimal-pad"
-            placeholder="38.5"
-          />
-        </View>
-        <View style={styles.flex}>
-          <Campo
-            etiqueta="Total"
-            unidad="MXN"
-            valor={total}
-            onChange={setTotal}
-            teclado="decimal-pad"
-            placeholder="900"
-          />
-        </View>
-      </View>
+      <CampoMoneda etiqueta="Total pagado" valor={total} onChange={setTotal} />
+      <CampoNumero
+        etiqueta="Litros"
+        unidad="L"
+        decimales={3}
+        valor={litros}
+        onChange={setLitros}
+        placeholder="38.500"
+      />
       <Texto variante="detalle" tono="sec">
         Precio por litro:{' '}
         <Texto variante="detalle" tono="acento">
@@ -143,31 +130,26 @@ export function FormularioCarga({ visible, carga, cargas, onCerrar, onGuardado, 
         </Texto>
       </Texto>
 
-      <View style={styles.fila}>
-        <View style={styles.flex}>
-          <Campo
-            etiqueta="Gasolinera"
-            valor={gasolinera}
-            onChange={setGasolinera}
-            placeholder={GASOLINERA_POR_DEFECTO}
-          />
-        </View>
-        <View style={styles.campoFecha}>
-          <Campo
-            etiqueta="Fecha"
-            valor={fecha}
-            onChange={setFecha}
-            placeholder="DD/MM/AAAA"
-            teclado="numbers-and-punctuation"
-          />
-        </View>
-      </View>
+      <Campo
+        etiqueta="Gasolinera"
+        valor={gasolinera}
+        onChange={setGasolinera}
+        placeholder={GASOLINERA_POR_DEFECTO}
+      />
+      <CampoFecha valor={fecha} onChange={setFecha} />
 
       <Interruptor
         titulo="Tanque lleno"
         ayuda="Apágalo si fue carga parcial. El km/L se calcula entre llenados."
         valor={tanqueLleno}
         onChange={setTanqueLleno}
+      />
+
+      <Interruptor
+        titulo="Olvidé registrar la carga anterior"
+        ayuda="Reinicia el cálculo de km/L: esta carga no se compara con la anterior para no dar un rendimiento falso."
+        valor={cargaAnteriorOmitida}
+        onChange={setCargaAnteriorOmitida}
       />
 
       {error && <Texto tono="rojo">{error}</Texto>}
@@ -178,8 +160,3 @@ export function FormularioCarga({ visible, carga, cargas, onCerrar, onGuardado, 
   );
 }
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  fila: { flexDirection: 'row', gap: Spacing.two },
-  campoFecha: { width: 150 },
-});

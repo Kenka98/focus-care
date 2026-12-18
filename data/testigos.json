@@ -186,6 +186,49 @@
       "urgencia": "verde",
       "explicacion": "Las luces altas están activadas.",
       "que_hacer": "Úsalas solo en carretera oscura sin autos enfrente. Cámbialas a bajas cuando venga otro vehículo."
+    },
+    {
+      "id": "mensaje_cambio_aceite",
+      "tipo": "mensaje",
+      "nombre": "Cambio de aceite necesario",
+      "texto_pantalla": "Oil change required / Cambio de aceite requerido",
+      "color": "amarillo",
+      "icono": {
+        "sf": "text.bubble.fill",
+        "md": "feedback"
+      },
+      "urgencia": "amarillo",
+      "explicacion": "El monitor inteligente de vida del aceite llegó a 0 % o está por llegar. Lo calcula según tu forma de manejar, no solo por kilómetros.",
+      "que_hacer": "Programa el cambio de aceite 5W-20 en los próximos días y regístralo en Mantenimiento. Pide al taller que reinicie el monitor de vida del aceite (también se puede desde el menú de ajustes del tablero)."
+    },
+    {
+      "id": "mensaje_falla_transmision",
+      "tipo": "mensaje",
+      "nombre": "Falla de transmisión · Servicio ahora",
+      "texto_pantalla": "Transmission malfunction service now / Falla de transmisión",
+      "color": "amarillo",
+      "icono": {
+        "sf": "text.bubble.fill",
+        "md": "feedback"
+      },
+      "urgencia": "rojo",
+      "explicacion": "El módulo de la transmisión automática PowerShift detectó una falla. El auto puede entrar en modo de emergencia, jalonear, perder fuerza o no avanzar.",
+      "que_hacer": "Orilla en un lugar seguro. Apaga el motor 1-2 minutos y vuelve a encender. Si el mensaje sigue, no circules en carretera: llévalo a la agencia Ford y pide que revisen con tu VIN la garantía extendida y campañas de la PowerShift."
+    },
+    {
+      "id": "mensaje_transmision_caliente",
+      "tipo": "mensaje",
+      "nombre": "Transmisión sobrecalentada",
+      "texto_pantalla": "Transmission overheating / Transmisión caliente",
+      "color": "amarillo",
+      "icono": {
+        "sf": "text.bubble.fill",
+        "md": "feedback"
+      },
+      "urgencia": "amarillo",
+      "explicacion": "Los embragues de la transmisión PowerShift se calentaron, normalmente por tráfico de arranca-y-para o por sostener el auto en una subida con el acelerador.",
+      "que_hacer": "No sostengas el auto en pendientes con el acelerador: usa el freno. Detente en un lugar seguro en P (Park) con el motor encendido unos minutos hasta que desaparezca el mensaje. Si aparece seguido, llévalo a revisar."
     }
-  ]
+  ],
+  "nota_mensajes": "Entradas con tipo 'mensaje' son textos de la pantalla central del tablero (no testigos luminosos). El texto puede aparecer en inglés o español según la configuración del auto."
 }

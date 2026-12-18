@@ -6,7 +6,7 @@
  */
 import catalogo from '../data/focus2015.json';
 
-import type { Mantenimiento } from './carRepository';
+import type { CategoriaMantenimiento, DetallesMantenimiento, Mantenimiento } from './carRepository';
 
 // ---------------------------------------------------------------------------
 // Catálogo
@@ -50,8 +50,82 @@ export const SERVICIO_ACOMPANANTE: Record<string, string> = {
   aceite_motor: 'filtro_aceite',
 };
 
+// ---------------------------------------------------------------------------
+// Carwash y reparaciones rápidas (no generan alertas)
+// ---------------------------------------------------------------------------
+
+export const TIPO_CARWASH = 'carwash';
+export const TIPO_FOCO = 'foco';
+
+/** Categoría que corresponde a cada tipo de registro. */
+export function categoriaDeTipo(tipo: string): CategoriaMantenimiento {
+  if (tipo === TIPO_CARWASH) return 'estetica';
+  if (tipo === TIPO_FOCO) return 'reparacion';
+  return 'mecanico';
+}
+
+export const SERVICIOS_CARWASH = [
+  'Exterior',
+  'Aspirado',
+  'Interiores / Tablero',
+  'Rines / Llantas',
+  'Encerado',
+  'Lavado de motor',
+] as const;
+
+export const POSICIONES_FOCO = [
+  'Baja izq.',
+  'Baja der.',
+  'Alta',
+  'Direccional',
+  'Freno / Stop',
+  'Reversa',
+  'Placa',
+  'Interior',
+] as const;
+
+export type DetallesCarwash = { servicios: string[] };
+export type DetallesFoco = { posicion: string; modeloBulbo?: string };
+
+export function detallesCarwash(m: Pick<Mantenimiento, 'tipo' | 'detalles'>): DetallesCarwash | null {
+  if (m.tipo !== TIPO_CARWASH || !m.detalles) return null;
+  const servicios = m.detalles.servicios;
+  return {
+    servicios: Array.isArray(servicios) ? servicios.filter((x): x is string => typeof x === 'string') : [],
+  };
+}
+
+export function detallesFoco(m: Pick<Mantenimiento, 'tipo' | 'detalles'>): DetallesFoco | null {
+  if (m.tipo !== TIPO_FOCO || !m.detalles) return null;
+  const { posicion, modeloBulbo } = m.detalles;
+  if (typeof posicion !== 'string') return null;
+  return typeof modeloBulbo === 'string' && modeloBulbo ? { posicion, modeloBulbo } : { posicion };
+}
+
+/** Convierte detalles tipados al formato genérico del repositorio. */
+export const aDetalles = (d: DetallesCarwash | DetallesFoco): DetallesMantenimiento => ({ ...d });
+
+/** Título y resumen de un registro para listas e historial. */
+export function describirRegistro(m: Mantenimiento): { titulo: string; resumen: string | null } {
+  const carwash = detallesCarwash(m);
+  if (m.tipo === TIPO_CARWASH) {
+    return { titulo: 'Carwash', resumen: carwash?.servicios.length ? carwash.servicios.join(' · ') : null };
+  }
+  const foco = detallesFoco(m);
+  if (m.tipo === TIPO_FOCO) {
+    return {
+      titulo: `Foco · ${foco?.posicion ?? 'Iluminación'}`,
+      resumen: foco?.modeloBulbo ? `Bulbo ${foco.modeloBulbo}` : null,
+    };
+  }
+  if (m.tipo === TIPO_OTRO) return { titulo: m.descripcion ?? 'Otro servicio', resumen: null };
+  return { titulo: nombreServicio(m.tipo), resumen: null };
+}
+
 export function nombreServicio(tipo: string, corto = false): string {
   if (tipo === TIPO_OTRO) return 'Otro servicio';
+  if (tipo === TIPO_CARWASH) return 'Carwash';
+  if (tipo === TIPO_FOCO) return 'Foco / Iluminación';
   const s = SERVICIOS.find((x) => x.id === tipo);
   if (!s) return tipo;
   return corto ? s.nombreCorto : s.nombre;
@@ -61,11 +135,17 @@ export function nombreServicio(tipo: string, corto = false): string {
 // Estado de cada servicio
 // ---------------------------------------------------------------------------
 
+/** Registro preventivo/correctivo con odómetro: lo único que alimenta las alertas. */
+export type MantenimientoMecanico = Mantenimiento & { categoria: 'mecanico'; odometroKm: number };
+
+const esMecanico = (m: Mantenimiento): m is MantenimientoMecanico =>
+  m.categoria === 'mecanico' && m.odometroKm !== null;
+
 export type NivelEstado = 'vencido' | 'proximo' | 'ok' | 'sin_registro';
 
 export type EstadoServicio = {
   servicio: ServicioCatalogo;
-  ultimo: Mantenimiento | null;
+  ultimo: MantenimientoMecanico | null;
   nivel: NivelEstado;
   proximoKm: number | null;
   proximaFecha: string | null;
@@ -102,7 +182,7 @@ const ORDEN_NIVEL: Record<NivelEstado, number> = {
  * Estado de cada servicio del catálogo, ordenado por urgencia
  * (vencido → próximo → sin registro → al corriente).
  *
- * @param historial Todos los mantenimientos (cualquier orden).
+ * @param historial Todos los mantenimientos (cualquier orden); se ignoran los que no son mecánicos.
  * @param odometroActual Kilometraje actual; `null` si se desconoce (solo se evalúa por fecha).
  */
 export function calcularEstadoServicios(
@@ -110,8 +190,9 @@ export function calcularEstadoServicios(
   odometroActual: number | null,
   hoy: Date = new Date(),
 ): EstadoServicio[] {
-  const ultimoPorTipo = new Map<string, Mantenimiento>();
-  for (const m of historial) {
+  // Solo servicios mecánicos: carwash y reparaciones no afectan las alertas.
+  const ultimoPorTipo = new Map<string, MantenimientoMecanico>();
+  for (const m of historial.filter(esMecanico)) {
     const previo = ultimoPorTipo.get(m.tipo);
     if (
       !previo ||

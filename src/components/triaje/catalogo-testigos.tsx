@@ -23,8 +23,11 @@ const COLOR_TESTIGO: Record<ColorTestigo, string> = {
   azul: Palette.primary,
 };
 
-const FILTROS: { id: Urgencia | 'todos'; texto: string }[] = [
+type Filtro = Urgencia | 'todos' | 'mensajes';
+
+const FILTROS: { id: Filtro; texto: string }[] = [
   { id: 'todos', texto: 'Todos' },
+  { id: 'mensajes', texto: 'Mensajes en pantalla' },
   { id: 'rojo', texto: URGENCIA.rojo.etiqueta },
   { id: 'amarillo', texto: URGENCIA.amarillo.etiqueta },
   { id: 'verde', texto: URGENCIA.verde.etiqueta },
@@ -32,10 +35,15 @@ const FILTROS: { id: Urgencia | 'todos'; texto: string }[] = [
 
 /** Catálogo de testigos del tablero (data/testigos.json). */
 export function CatalogoTestigos() {
-  const [filtro, setFiltro] = useState<Urgencia | 'todos'>('todos');
+  const [filtro, setFiltro] = useState<Filtro>('todos');
   const [abierto, setAbierto] = useState<string | null>(null);
 
-  const lista = filtro === 'todos' ? TESTIGOS : TESTIGOS.filter((t) => t.urgencia === filtro);
+  const lista =
+    filtro === 'todos'
+      ? TESTIGOS
+      : filtro === 'mensajes'
+        ? TESTIGOS.filter((t) => t.tipo === 'mensaje')
+        : TESTIGOS.filter((t) => t.urgencia === filtro);
 
   return (
     <View style={styles.contenedor}>
@@ -68,7 +76,9 @@ function TarjetaTestigo({
   abierto: boolean;
   onPress: () => void;
 }) {
-  const color = COLOR_TESTIGO[testigo.color];
+  const esMensaje = testigo.tipo === 'mensaje';
+  // Los mensajes son texto blanco en la pantalla: se distinguen con el color del sistema.
+  const color = esMensaje ? c.text : COLOR_TESTIGO[testigo.color];
   return (
     <Pressable
       onPress={onPress}
@@ -79,9 +89,17 @@ function TarjetaTestigo({
         <View style={[styles.circulo, { borderColor: color }]}>
           <Icono icono={testigo.icono} color={color} size={28} />
         </View>
-        <Text style={styles.nombre}>{testigo.nombre}</Text>
+        <View style={styles.flex}>
+          {esMensaje && <Text style={styles.tipoMensaje}>Mensaje en pantalla</Text>}
+          <Text style={styles.nombre}>{testigo.nombre}</Text>
+        </View>
         <PildoraUrgencia urgencia={testigo.urgencia} />
       </View>
+      {esMensaje && testigo.texto_pantalla && (
+        <View style={styles.pantalla}>
+          <Text style={styles.pantallaTexto}>{testigo.texto_pantalla}</Text>
+        </View>
+      )}
       {abierto && (
         <View style={styles.detalle}>
           <Text style={styles.seccion}>Qué significa</Text>
@@ -116,7 +134,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  nombre: { flex: 1, color: c.text, fontSize: 17, fontWeight: '700', lineHeight: 22 },
+  flex: { flex: 1 },
+  nombre: { color: c.text, fontSize: 17, fontWeight: '700', lineHeight: 22 },
+  tipoMensaje: {
+    color: Palette.primary,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  pantalla: {
+    backgroundColor: '#05070A',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Palette.border,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.three,
+  },
+  pantallaTexto: { color: '#E6EDF3', fontSize: 14, fontFamily: 'monospace', letterSpacing: 0.3 },
   detalle: { gap: Spacing.one },
   seccion: {
     color: c.textSecondary,

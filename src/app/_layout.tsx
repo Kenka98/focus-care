@@ -10,6 +10,7 @@ import { AnimatedSplashOverlay } from '@/components/splash-overlay';
 import AppTabs from '@/components/app-tabs';
 import { Colors, Palette, Spacing } from '@/constants/theme';
 import { useRecordatorios } from '@/hooks/use-recordatorios';
+import { useSincronizacion } from '@/hooks/use-sincronizacion';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -28,6 +29,7 @@ export default function RootLayout() {
 
   useEffect(abrirDb, [abrirDb]);
   useRecordatorios(db.estado === 'listo');
+  useSincronizacion(db.estado === 'listo');
 
   const reintentar = () => {
     setDb({ estado: 'cargando' });

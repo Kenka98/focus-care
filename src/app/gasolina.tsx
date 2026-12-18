@@ -11,12 +11,14 @@ import {
 
 import { FormularioCarga } from '@/components/gasolina/formulario-carga';
 import { BotonFlotante } from '@/components/ui/boton-flotante';
+import { Icono } from '@/components/ui/icono';
 import { Medidor } from '@/components/ui/medidor';
 import { Pantalla } from '@/components/ui/pantalla';
 import { Stat } from '@/components/ui/stat';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Texto } from '@/components/ui/texto';
 import { Radio, Spacing, Tema } from '@/constants/theme';
+import { useRecargarAlSincronizar } from '@/hooks/use-sincronizacion';
 import { fmtFecha, fmtMxn, fmtNumero } from '@/utils/formato';
 
 /** Escala del medidor: 0 a 20 km/L (el Focus 2.0 ronda 10-16 km/L). */
@@ -48,6 +50,7 @@ export default function GasolinaScreen() {
       void recargar();
     }, [recargar]),
   );
+  useRecargarAlSincronizar(recargar);
 
   const rendimiento = useMemo(() => calcularRendimientoKmL(cargas), [cargas]);
 
@@ -206,6 +209,14 @@ function FilaCarga({ carga, kmL, onPress, onLongPress }: FilaCargaProps) {
         {carga.precioLitroMxn !== null ? ` · ${fmtMxn(carga.precioLitroMxn)}/L` : ''}
         {` · ${fmtNumero(carga.odometroKm)} km`}
       </Texto>
+      {carga.cargaAnteriorOmitida && (
+        <View style={styles.reinicio}>
+          <Icono icono={{ sf: 'arrow.counterclockwise', md: 'restart_alt' }} size={14} color={Tema.textoSec} />
+          <Texto variante="etiqueta" tono="sec" style={styles.reinicioTexto}>
+            Ciclo km/L reiniciado
+          </Texto>
+        </View>
+      )}
     </Tarjeta>
   );
 }
@@ -218,6 +229,18 @@ const styles = StyleSheet.create({
   filaStats: { flexDirection: 'row', gap: Spacing.two + 4 },
   filaArriba: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   kmL: { alignItems: 'flex-end' },
+  reinicio: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: Spacing.one,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Tema.borde,
+    borderRadius: Radio.pill,
+    paddingVertical: Spacing.half,
+    paddingHorizontal: Spacing.two,
+  },
+  reinicioTexto: { fontSize: 10, letterSpacing: 0.8 },
   parcial: {
     borderWidth: 1,
     borderColor: Tema.borde,

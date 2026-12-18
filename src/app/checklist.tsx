@@ -20,14 +20,15 @@ import {
 
 import { PuntoRevision, type Respuesta } from '@/components/checklist/punto-revision';
 import { PildoraUrgencia, URGENCIA } from '@/components/triaje/urgencia';
-import { Boton, Campo } from '@/components/ui/form';
+import { Boton, CampoNumero } from '@/components/ui/form';
 import { Hoja } from '@/components/ui/hoja';
 import { BarraSegmentos, Medidor } from '@/components/ui/medidor';
 import { Pantalla } from '@/components/ui/pantalla';
 import { Tarjeta } from '@/components/ui/tarjeta';
 import { Texto } from '@/components/ui/texto';
 import { Spacing, Tema } from '@/constants/theme';
-import { fmtDuracion, fmtFecha, fmtNumero, parsearEntero } from '@/utils/formato';
+import { useRecargarAlSincronizar } from '@/hooks/use-sincronizacion';
+import { fmtDuracion, fmtFecha, fmtNumero, numeroACampo, parsearEntero } from '@/utils/formato';
 
 const MS_DIA = 24 * 60 * 60 * 1000;
 
@@ -65,6 +66,7 @@ export default function ChecklistScreen() {
       void recargar();
     }, [recargar]),
   );
+  useRecargarAlSincronizar(recargar);
 
   const revisados = Object.keys(respuestas).length;
   const total = PUNTOS.length;
@@ -103,7 +105,7 @@ export default function ChecklistScreen() {
       }
     }
     setRespuestas(cargadas);
-    setOdometro(ch.odometroKm !== null ? String(ch.odometroKm) : '');
+    setOdometro(numeroACampo(ch.odometroKm, 0));
     setEditando(ch);
     setResultado(null);
     setError(null);
@@ -199,13 +201,12 @@ export default function ChecklistScreen() {
             </View>
           ))}
 
-          <Campo
+          <CampoNumero
             etiqueta="Odómetro (opcional)"
             unidad="km"
             valor={odometro}
             onChange={setOdometro}
-            teclado="number-pad"
-            placeholder={odometroActual !== null ? fmtNumero(odometroActual) : '120500'}
+            placeholder={odometroActual !== null ? fmtNumero(odometroActual) : '120,500'}
           />
 
           {error && <Texto tono="rojo">{error}</Texto>}

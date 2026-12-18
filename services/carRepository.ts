@@ -41,15 +41,29 @@ type Entrada<T extends Metadatos, Opcionales extends keyof T = never> = Omit<
 > &
   Partial<Pick<T, Opcionales>> & { id?: string };
 
+/**
+ * - mecanico: servicios preventivos del catálogo y correctivos ("otro"). Son los
+ *   únicos que alimentan las alertas de vencido/próximo.
+ * - estetica: carwash y limpieza.
+ * - reparacion: arreglos rápidos (focos, etc.).
+ */
+export type CategoriaMantenimiento = 'mecanico' | 'estetica' | 'reparacion';
+
+/** Datos propios de cada categoría (en Supabase → jsonb). Se tipan en mantenimientoService. */
+export type DetallesMantenimiento = Record<string, unknown>;
+
 export type Mantenimiento = Metadatos & {
-  /** Id del catálogo data/focus2015.json (ej. "aceite_motor"). */
+  /** Id del catálogo data/focus2015.json (ej. "aceite_motor"), "otro", "carwash" o "foco". */
   tipo: string;
+  categoria: CategoriaMantenimiento;
   descripcion: string | null;
   fecha: string;
-  odometroKm: number;
+  /** `null` solo en categorías donde es opcional (carwash). */
+  odometroKm: number | null;
   costoMxn: number | null;
   taller: string | null;
   notas: string | null;
+  detalles: DetallesMantenimiento | null;
 };
 
 export type CargaGasolina = Metadatos & {
@@ -60,6 +74,11 @@ export type CargaGasolina = Metadatos & {
   precioLitroMxn: number | null;
   /** Necesario para calcular km/L entre llenados completos. */
   tanqueLleno: boolean;
+  /**
+   * El usuario olvidó registrar la carga anterior: esta carga no se compara con
+   * la previa y reinicia el ciclo de km/L.
+   */
+  cargaAnteriorOmitida: boolean;
   gasolinera: string;
   notas: string | null;
 };
@@ -80,12 +99,15 @@ export type Checklist = Metadatos & {
 
 export type NuevoMantenimiento = Entrada<
   Mantenimiento,
-  'fecha' | 'descripcion' | 'costoMxn' | 'taller' | 'notas'
+  'fecha' | 'descripcion' | 'costoMxn' | 'taller' | 'notas' | 'categoria' | 'detalles'
 >;
+
+/** Categorías en las que el odómetro es opcional. */
+const ODOMETRO_OPCIONAL: CategoriaMantenimiento[] = ['estetica'];
 
 export type NuevaCarga = Entrada<
   CargaGasolina,
-  'fecha' | 'precioLitroMxn' | 'tanqueLleno' | 'gasolinera' | 'notas'
+  'fecha' | 'precioLitroMxn' | 'tanqueLleno' | 'cargaAnteriorOmitida' | 'gasolinera' | 'notas'
 >;
 
 export type NuevoChecklist = Entrada<Checklist, 'fecha' | 'odometroKm' | 'notas'>;
@@ -130,16 +152,30 @@ function parsearItems(json: string): ChecklistItem[] {
 // Mapeo fila <-> dominio
 // ---------------------------------------------------------------------------
 
+function parsearDetalles(json: string | null): DetallesMantenimiento | null {
+  if (!json) return null;
+  try {
+    const datos: unknown = JSON.parse(json);
+    return datos && typeof datos === 'object' && !Array.isArray(datos)
+      ? (datos as DetallesMantenimiento)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function aMantenimiento(r: MantenimientoRow): Mantenimiento {
   return {
     id: r.id,
     tipo: r.tipo,
+    categoria: r.categoria,
     descripcion: r.descripcion,
     fecha: r.fecha,
     odometroKm: r.odometro_km,
     costoMxn: r.costo_mxn,
     taller: r.taller,
     notas: r.notas,
+    detalles: parsearDetalles(r.detalles_json),
     createdAt: r.created_at,
     updatedAt: r.updated_at,
   };
@@ -154,6 +190,7 @@ function aCarga(r: CargaGasolinaRow): CargaGasolina {
     totalMxn: r.total_mxn,
     precioLitroMxn: r.precio_litro_mxn,
     tanqueLleno: r.tanque_lleno === 1,
+    cargaAnteriorOmitida: r.carga_anterior_omitida === 1,
     gasolinera: r.gasolinera,
     notas: r.notas,
     createdAt: r.created_at,
@@ -219,16 +256,17 @@ export async function guardarAjuste<T>(clave: string, valor: T): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /**
- * Kilometraje más alto registrado en cualquier tabla (cargas, mantenimientos
- * o checklists). `null` si todavía no hay registros.
+ * Kilometraje más alto registrado entre cargas, mantenimientos y checklists
+ * activos (sin borrado lógico). Es la única fuente del odómetro actual para
+ * Resumen, Mantenimiento y recordatorios. `null` si todavía no hay registros.
  */
 export async function obtenerOdometroActual(): Promise<number | null> {
   const db = await getDb();
   const fila = await db.getFirstAsync<{ km: number | null }>(
     `SELECT MAX(km) AS km FROM (
-       SELECT MAX(odometro_km) AS km FROM cargas_gasolina
-       UNION ALL SELECT MAX(odometro_km) FROM mantenimientos
-       UNION ALL SELECT MAX(odometro_km) FROM checklists
+       SELECT MAX(odometro_km) AS km FROM cargas_gasolina WHERE deleted_at IS NULL
+       UNION ALL SELECT MAX(odometro_km) FROM mantenimientos WHERE deleted_at IS NULL
+       UNION ALL SELECT MAX(odometro_km) FROM checklists WHERE deleted_at IS NULL
      )`,
   );
   return fila?.km ?? null;
@@ -243,11 +281,11 @@ export async function obtenerMantenimientos(tipo?: string): Promise<Mantenimient
   const db = await getDb();
   const filas = tipo
     ? await db.getAllAsync<MantenimientoRow>(
-        'SELECT * FROM mantenimientos WHERE tipo = ? ORDER BY fecha DESC, odometro_km DESC',
+        'SELECT * FROM mantenimientos WHERE deleted_at IS NULL AND tipo = ? ORDER BY fecha DESC, odometro_km DESC',
         tipo,
       )
     : await db.getAllAsync<MantenimientoRow>(
-        'SELECT * FROM mantenimientos ORDER BY fecha DESC, odometro_km DESC',
+        'SELECT * FROM mantenimientos WHERE deleted_at IS NULL ORDER BY fecha DESC, odometro_km DESC',
       );
   return filas.map(aMantenimiento);
 }
@@ -256,7 +294,12 @@ export async function obtenerMantenimientos(tipo?: string): Promise<Mantenimient
 export async function guardarMantenimiento(datos: NuevoMantenimiento): Promise<Mantenimiento> {
   const tipo = datos.tipo.trim();
   if (!tipo) throw new Error('El tipo de mantenimiento es obligatorio');
-  validarNoNegativo(datos.odometroKm, 'El odómetro');
+  const categoria = datos.categoria ?? 'mecanico';
+  if (datos.odometroKm === null) {
+    if (!ODOMETRO_OPCIONAL.includes(categoria)) throw new Error('El odómetro es obligatorio');
+  } else {
+    validarNoNegativo(datos.odometroKm, 'El odómetro');
+  }
   if (datos.costoMxn != null) validarNoNegativo(datos.costoMxn, 'El costo');
 
   const db = await getDb();
@@ -265,25 +308,31 @@ export async function guardarMantenimiento(datos: NuevoMantenimiento): Promise<M
 
   await db.runAsync(
     `INSERT INTO mantenimientos
-       (id, tipo, descripcion, fecha, odometro_km, costo_mxn, taller, notas, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       (id, tipo, categoria, descripcion, fecha, odometro_km, costo_mxn, taller, notas,
+        detalles_json, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        tipo = excluded.tipo,
+       categoria = excluded.categoria,
        descripcion = excluded.descripcion,
        fecha = excluded.fecha,
        odometro_km = excluded.odometro_km,
        costo_mxn = excluded.costo_mxn,
        taller = excluded.taller,
        notas = excluded.notas,
-       updated_at = excluded.updated_at`,
+       detalles_json = excluded.detalles_json,
+       updated_at = excluded.updated_at,
+       pendiente = 1`,
     id,
     tipo,
+    categoria,
     textoONull(datos.descripcion),
     normalizarFecha(datos.fecha),
-    Math.round(datos.odometroKm),
+    datos.odometroKm === null ? null : Math.round(datos.odometroKm),
     datos.costoMxn ?? null,
     textoONull(datos.taller),
     textoONull(datos.notas),
+    datos.detalles ? JSON.stringify(datos.detalles) : null,
     ahora,
     ahora,
   );
@@ -296,9 +345,16 @@ export async function guardarMantenimiento(datos: NuevoMantenimiento): Promise<M
   return aMantenimiento(fila);
 }
 
+/** Borrado lógico: marca `deleted_at` para poder sincronizar la eliminación. */
 export async function eliminarMantenimiento(id: string): Promise<void> {
   const db = await getDb();
-  await db.runAsync('DELETE FROM mantenimientos WHERE id = ?', id);
+  const ahora = nowIso();
+  await db.runAsync(
+    'UPDATE mantenimientos SET deleted_at = ?, updated_at = ?, pendiente = 1 WHERE id = ? AND deleted_at IS NULL',
+    ahora,
+    ahora,
+    id,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -309,7 +365,7 @@ export async function eliminarMantenimiento(id: string): Promise<void> {
 export async function obtenerCargas(): Promise<CargaGasolina[]> {
   const db = await getDb();
   const filas = await db.getAllAsync<CargaGasolinaRow>(
-    'SELECT * FROM cargas_gasolina ORDER BY odometro_km DESC, fecha DESC',
+    'SELECT * FROM cargas_gasolina WHERE deleted_at IS NULL ORDER BY odometro_km DESC, fecha DESC',
   );
   return filas.map(aCarga);
 }
@@ -335,8 +391,9 @@ export async function guardarCarga(datos: NuevaCarga): Promise<CargaGasolina> {
 
   await db.runAsync(
     `INSERT INTO cargas_gasolina
-       (id, fecha, odometro_km, litros, total_mxn, precio_litro_mxn, tanque_lleno, gasolinera, notas, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       (id, fecha, odometro_km, litros, total_mxn, precio_litro_mxn, tanque_lleno,
+        carga_anterior_omitida, gasolinera, notas, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        fecha = excluded.fecha,
        odometro_km = excluded.odometro_km,
@@ -344,9 +401,11 @@ export async function guardarCarga(datos: NuevaCarga): Promise<CargaGasolina> {
        total_mxn = excluded.total_mxn,
        precio_litro_mxn = excluded.precio_litro_mxn,
        tanque_lleno = excluded.tanque_lleno,
+       carga_anterior_omitida = excluded.carga_anterior_omitida,
        gasolinera = excluded.gasolinera,
        notas = excluded.notas,
-       updated_at = excluded.updated_at`,
+       updated_at = excluded.updated_at,
+       pendiente = 1`,
     id,
     normalizarFecha(datos.fecha),
     Math.round(datos.odometroKm),
@@ -354,6 +413,7 @@ export async function guardarCarga(datos: NuevaCarga): Promise<CargaGasolina> {
     datos.totalMxn,
     precioLitro,
     (datos.tanqueLleno ?? true) ? 1 : 0,
+    datos.cargaAnteriorOmitida ? 1 : 0,
     textoONull(datos.gasolinera) ?? GASOLINERA_POR_DEFECTO,
     textoONull(datos.notas),
     ahora,
@@ -368,10 +428,20 @@ export async function guardarCarga(datos: NuevaCarga): Promise<CargaGasolina> {
   return aCarga(fila);
 }
 
+/** Borrado lógico: marca `deleted_at` para poder sincronizar la eliminación. */
 export async function eliminarCarga(id: string): Promise<void> {
   const db = await getDb();
-  await db.runAsync('DELETE FROM cargas_gasolina WHERE id = ?', id);
+  const ahora = nowIso();
+  await db.runAsync(
+    'UPDATE cargas_gasolina SET deleted_at = ?, updated_at = ?, pendiente = 1 WHERE id = ? AND deleted_at IS NULL',
+    ahora,
+    ahora,
+    id,
+  );
 }
+
+/** 120500 → "120,500" (mismo formato que src/utils/formato.ts). */
+const miles = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 /**
  * Verifica que el odómetro sea coherente con la fecha respecto a las demás
@@ -388,13 +458,13 @@ export function validarOrdenCarga(
     if (c.id === nueva.id) continue;
     const tc = new Date(c.fecha).getTime();
     if (c.odometroKm === nueva.odometroKm) {
-      return `Ya hay una carga con ${c.odometroKm.toLocaleString('es-MX')} km.`;
+      return `Ya hay una carga con ${miles(c.odometroKm)} km.`;
     }
     if (tc <= t && c.odometroKm > nueva.odometroKm) {
-      return `El odómetro debe ser mayor a ${c.odometroKm.toLocaleString('es-MX')} km (carga anterior).`;
+      return `El odómetro debe ser mayor a ${miles(c.odometroKm)} km (carga anterior).`;
     }
     if (tc > t && c.odometroKm < nueva.odometroKm) {
-      return `El odómetro debe ser menor a ${c.odometroKm.toLocaleString('es-MX')} km (carga posterior).`;
+      return `El odómetro debe ser menor a ${miles(c.odometroKm)} km (carga posterior).`;
     }
   }
   return null;
@@ -436,6 +506,10 @@ const redondear = (n: number, decimales = 2) => {
  * posteriores al llenado inicial hasta el llenado final, incluyendo cargas
  * parciales intermedias. Los tramos con odómetro que no avanza se ignoran.
  *
+ * Si una carga tiene `cargaAnteriorOmitida`, falta información entre ella y la
+ * anterior: no se calcula tramo ni se suman parciales previos. El ciclo se
+ * reinicia y, si es tanque lleno, esa carga es el nuevo punto de partida.
+ *
  * Función pura: recibe las cargas (en cualquier orden) y no toca la base.
  */
 export function calcularRendimientoKmL(cargas: CargaGasolina[]): ResumenRendimiento {
@@ -449,6 +523,13 @@ export function calcularRendimientoKmL(cargas: CargaGasolina[]): ResumenRendimie
   let mxnAcum = 0;
 
   for (const carga of ordenadas) {
+    if (carga.cargaAnteriorOmitida) {
+      inicioOdometro = carga.tanqueLleno ? carga.odometroKm : null;
+      litrosAcum = 0;
+      mxnAcum = 0;
+      continue;
+    }
+
     if (inicioOdometro === null) {
       // Aún no hay un llenado completo de referencia.
       if (carga.tanqueLleno) inicioOdometro = carga.odometroKm;
@@ -500,7 +581,7 @@ export function calcularRendimientoKmL(cargas: CargaGasolina[]): ResumenRendimie
 export async function obtenerChecklists(): Promise<Checklist[]> {
   const db = await getDb();
   const filas = await db.getAllAsync<ChecklistRow>(
-    'SELECT * FROM checklists ORDER BY fecha DESC',
+    'SELECT * FROM checklists WHERE deleted_at IS NULL ORDER BY fecha DESC',
   );
   return filas.map(aChecklist);
 }
@@ -522,7 +603,8 @@ export async function guardarChecklist(datos: NuevoChecklist): Promise<Checklist
        odometro_km = excluded.odometro_km,
        items_json = excluded.items_json,
        notas = excluded.notas,
-       updated_at = excluded.updated_at`,
+       updated_at = excluded.updated_at,
+       pendiente = 1`,
     id,
     normalizarFecha(datos.fecha),
     datos.odometroKm != null ? Math.round(datos.odometroKm) : null,
@@ -537,7 +619,14 @@ export async function guardarChecklist(datos: NuevoChecklist): Promise<Checklist
   return aChecklist(fila);
 }
 
+/** Borrado lógico: marca `deleted_at` para poder sincronizar la eliminación. */
 export async function eliminarChecklist(id: string): Promise<void> {
   const db = await getDb();
-  await db.runAsync('DELETE FROM checklists WHERE id = ?', id);
+  const ahora = nowIso();
+  await db.runAsync(
+    'UPDATE checklists SET deleted_at = ?, updated_at = ?, pendiente = 1 WHERE id = ? AND deleted_at IS NULL',
+    ahora,
+    ahora,
+    id,
+  );
 }

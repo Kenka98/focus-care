@@ -65,7 +65,11 @@ export type ColorTestigo = 'rojo' | 'amarillo' | 'verde' | 'azul';
 
 export type Testigo = {
   id: string;
+  /** "testigo" = luz del tablero (por defecto) · "mensaje" = texto en la pantalla central. */
+  tipo?: 'testigo' | 'mensaje';
   nombre: string;
+  /** Solo mensajes: texto tal como puede aparecer en la pantalla (inglés / español). */
+  texto_pantalla?: string;
   color: ColorTestigo;
   icono: IconoCatalogo;
   urgencia: Urgencia;
