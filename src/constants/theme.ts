@@ -24,6 +24,18 @@ export const Colors = {
   },
 } as const;
 
+/** Colores de acento y semáforo de urgencia (pensados para modo oscuro). */
+export const Palette = {
+  primary: '#3C9FFE',
+  primaryPressed: '#2B7FD0',
+  onPrimary: '#FFFFFF',
+  verde: '#30A46C',
+  amarillo: '#F5B700',
+  rojo: '#E5484D',
+  border: '#2E3135',
+  input: '#17181A',
+} as const;
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({

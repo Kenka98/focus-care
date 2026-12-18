@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "icon_set": "MaterialCommunityIcons",
+  "leyenda_urgencia": {
+    "verde": "Informativo. Puedes seguir manejando normalmente.",
+    "amarillo": "Revisar pronto (en días). Maneja con precaución.",
+    "rojo": "Detente en un lugar seguro lo antes posible. No sigas manejando."
+  },
+  "testigos": [
+    {
+      "id": "check_engine",
+      "nombre": "Check Engine (falla de motor)",
+      "color": "amarillo",
+      "icono": "engine",
+      "urgencia": "amarillo",
+      "explicacion": "La computadora detectó una falla en motor, emisiones o encendido. Si parpadea, el motor está fallando (misfire) y puede dañar el catalizador.",
+      "que_hacer": "Si está fijo: aprieta bien el tapón de gasolina y lleva a escanear el código (OBD-II) en los próximos días. Si parpadea: baja la velocidad, evita acelerar fuerte y llévalo al taller de inmediato."
+    },
+    {
+      "id": "presion_aceite",
+      "nombre": "Presión de aceite",
+      "color": "rojo",
+      "icono": "oil",
+      "urgencia": "rojo",
+      "explicacion": "El motor no tiene suficiente presión de aceite. Manejar así puede desbielar el motor en minutos.",
+      "que_hacer": "Orilla y apaga el motor de inmediato. Espera 5 minutos y revisa el nivel con la bayoneta. Si está bajo, rellena con 5W-20. Si el nivel está bien y el testigo sigue, no lo enciendas: pide grúa."
+    },
+    {
+      "id": "temperatura_motor",
+      "nombre": "Temperatura del motor alta",
+      "color": "rojo",
+      "icono": "coolant-temperature",
+      "urgencia": "rojo",
+      "explicacion": "El motor se está sobrecalentando. Puede dañar la junta de cabeza.",
+      "que_hacer": "Orilla y apaga el motor. NO abras el depósito de anticongelante en caliente. Espera al menos 30 minutos, revisa el nivel y busca fugas. Si no hay anticongelante, pide grúa."
+    },
+    {
+      "id": "bateria_carga",
+      "nombre": "Sistema de carga / batería",
+      "color": "rojo",
+      "icono": "car-battery",
+      "urgencia": "rojo",
+      "explicacion": "El alternador no está cargando la batería. El auto funciona solo con la carga que le queda a la batería y se apagará pronto.",
+      "que_hacer": "Apaga radio, A/C y accesorios. Maneja directo a un taller o a casa sin apagar el motor si es cerca. Revisa la banda del alternador. Tu batería Duralast Gold es nueva: lo más probable es alternador o banda."
+    },
+    {
+      "id": "frenos",
+      "nombre": "Sistema de frenos / freno de mano",
+      "color": "rojo",
+      "icono": "car-brake-alert",
+      "urgencia": "rojo",
+      "explicacion": "El freno de mano está puesto, o el líquido de frenos está bajo, o hay falla en el sistema hidráulico.",
+      "que_hacer": "Verifica que el freno de mano esté completamente abajo. Si sigue encendido, revisa el nivel del líquido de frenos. Si está bajo o el pedal se siente esponjoso, no manejes: pide grúa."
+    },
+    {
+      "id": "abs",
+      "nombre": "ABS (antibloqueo de frenos)",
+      "color": "amarillo",
+      "icono": "car-brake-abs",
+      "urgencia": "amarillo",
+      "explicacion": "El sistema antibloqueo tiene una falla (a menudo un sensor de rueda). Los frenos normales siguen funcionando, pero las ruedas pueden bloquearse en un frenado fuerte.",
+      "que_hacer": "Maneja con más distancia y evita frenones. Lleva a escanear. Si se enciende junto con el testigo rojo de frenos, trátalo como urgencia roja."
+    },
+    {
+      "id": "airbag",
+      "nombre": "Bolsas de aire (airbag)",
+      "color": "rojo",
+      "icono": "airbag",
+      "urgencia": "amarillo",
+      "explicacion": "Hay una falla en las bolsas de aire o en los pretensores de los cinturones. En un choque podrían no activarse.",
+      "que_hacer": "El auto se puede manejar, pero llévalo a revisar pronto. No pongas objetos sobre el tablero ni en los asientos con sensor."
+    },
+    {
+      "id": "control_estabilidad",
+      "nombre": "Control de estabilidad / tracción (AdvanceTrac)",
+      "color": "amarillo",
+      "icono": "car-traction-control",
+      "urgencia": "amarillo",
+      "explicacion": "Si parpadea, el sistema está trabajando para evitar que patines (normal en piso mojado). Si se queda fijo, el sistema está desactivado o tiene falla.",
+      "que_hacer": "Parpadeando: levanta el pie del acelerador y maneja suave. Fijo: revisa si lo desactivaste con el botón; si no, llévalo a escanear y maneja con cuidado en lluvia."
+    },
+    {
+      "id": "presion_llantas",
+      "nombre": "Presión baja de llantas (TPMS)",
+      "color": "amarillo",
+      "icono": "car-tire-alert",
+      "urgencia": "amarillo",
+      "explicacion": "Una o más llantas tienen presión baja. Si parpadea un minuto y luego queda fijo, hay falla en algún sensor.",
+      "que_hacer": "Revisa la presión en la siguiente gasolinera (la correcta está en la etiqueta del marco de la puerta del conductor). Si una llanta está visiblemente baja, cambia a la de refacción."
+    },
+    {
+      "id": "direccion_asistida",
+      "nombre": "Dirección asistida eléctrica (EPAS)",
+      "color": "amarillo",
+      "icono": "steering",
+      "urgencia": "amarillo",
+      "explicacion": "Falla en la dirección eléctrica. El volante puede ponerse muy duro de repente.",
+      "que_hacer": "Sujeta firme el volante y maneja despacio. Apaga y vuelve a encender el auto; si sigue, llévalo al taller. Este Focus tiene campañas de servicio conocidas en la dirección: pide que revisen con tu número de serie (VIN)."
+    },
+    {
+      "id": "falla_tren_motriz",
+      "nombre": "Falla de tren motriz / transmisión (llave inglesa)",
+      "color": "amarillo",
+      "icono": "wrench",
+      "urgencia": "amarillo",
+      "explicacion": "Falla en el control electrónico de motor o transmisión. En la PowerShift suele relacionarse con el embrague o el módulo de transmisión (TCM).",
+      "que_hacer": "Evita manejar en carretera. Si el auto entra en modo de emergencia (poca potencia), llévalo directo al taller. Pide escanear códigos de motor Y de transmisión."
+    },
+    {
+      "id": "combustible_bajo",
+      "nombre": "Nivel bajo de combustible",
+      "color": "amarillo",
+      "icono": "gas-station",
+      "urgencia": "verde",
+      "explicacion": "Queda poca gasolina (aprox. 50-80 km de autonomía).",
+      "que_hacer": "Carga en la siguiente gasolinera. Evita manejar seguido en reserva: la bomba de gasolina se enfría con el combustible."
+    },
+    {
+      "id": "cinturon",
+      "nombre": "Cinturón de seguridad",
+      "color": "rojo",
+      "icono": "seatbelt",
+      "urgencia": "amarillo",
+      "explicacion": "El conductor o el pasajero delantero no tiene el cinturón abrochado.",
+      "que_hacer": "Abrocha el cinturón. Si sigue encendido con todos abrochados, revisa que no haya objetos pesados en el asiento del pasajero."
+    },
+    {
+      "id": "puerta_abierta",
+      "nombre": "Puerta o cajuela abierta",
+      "color": "rojo",
+      "icono": "car-door",
+      "urgencia": "amarillo",
+      "explicacion": "Alguna puerta, el cofre o la cajuela no está bien cerrada.",
+      "que_hacer": "Orilla y cierra bien todas las puertas y la cajuela. Si persiste con todo cerrado, puede ser el sensor de la chapa (falla conocida en el Focus)."
+    },
+    {
+      "id": "luces_altas",
+      "nombre": "Luces altas encendidas",
+      "color": "azul",
+      "icono": "car-light-high",
+      "urgencia": "verde",
+      "explicacion": "Las luces altas están activadas.",
+      "que_hacer": "Úsalas solo en carretera oscura sin autos enfrente. Cámbialas a bajas cuando venga otro vehículo."
+    }
+  ]
+}

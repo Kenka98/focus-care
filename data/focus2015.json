@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "vehiculo": {
+    "marca": "Ford",
+    "modelo": "Focus",
+    "anio": 2015,
+    "version": "SE Hatchback",
+    "motor": "2.0L Duratec GDI Ti-VCT (4 cilindros, inyección directa)",
+    "transmision": "Manual 5 vel. o automática PowerShift 6 vel. (DPS6), según la unidad",
+    "combustible": {
+      "tipo": "Gasolina regular 87 octanos (Magna)",
+      "capacidad_tanque_l": 47,
+      "gasolinera_por_defecto": "Costco Gas"
+    }
+  },
+  "fluidos": {
+    "aceite_motor": {
+      "viscosidad": "SAE 5W-20",
+      "norma": "Ford WSS-M2C945-A (o API SP / ILSAC GF-6A)",
+      "capacidad_con_filtro_l": 4.3,
+      "filtro_sugerido": "Motorcraft FL-910S o equivalente"
+    },
+    "liquido_frenos": {
+      "tipo": "DOT 4 LV (baja viscosidad)",
+      "referencia": "Motorcraft PM-20 o equivalente DOT 4 LV"
+    },
+    "anticongelante": {
+      "tipo": "Motorcraft Orange (VC-3-B) o equivalente OAT naranja",
+      "nota": "No mezclar con anticongelante verde convencional."
+    }
+  },
+  "unidades": {
+    "distancia": "km",
+    "volumen": "L",
+    "moneda": "MXN"
+  },
+  "mantenimientos": [
+    {
+      "id": "aceite_motor",
+      "nombre": "Cambio de aceite de motor",
+      "categoria": "motor",
+      "intervalo_km": 8000,
+      "intervalo_meses": 6,
+      "intervalo_maximo_ford_km": 16000,
+      "intervalo_maximo_ford_meses": 12,
+      "especificacion": "5W-20 sintético o semisintético, 4.3 L con filtro",
+      "notas": "Ford permite hasta 16,000 km / 12 meses con el monitor de vida de aceite. Tráfico de ciudad, calor, topes y trayectos cortos cuentan como uso severo, por eso se sugiere 8,000 km / 6 meses."
+    },
+    {
+      "id": "filtro_aceite",
+      "nombre": "Cambio de filtro de aceite",
+      "categoria": "motor",
+      "intervalo_km": 8000,
+      "intervalo_meses": 6,
+      "especificacion": "Motorcraft FL-910S o equivalente",
+      "notas": "Siempre junto con el cambio de aceite."
+    },
+    {
+      "id": "filtro_aire_motor",
+      "nombre": "Cambio de filtro de aire del motor",
+      "categoria": "motor",
+      "intervalo_km": 48000,
+      "intervalo_meses": 36,
+      "intervalo_severo_km": 24000,
+      "especificacion": "Filtro de panel para Focus 2.0L 2012-2018",
+      "notas": "Revisar en cada cambio de aceite; en zonas con polvo o terracería cambiar antes."
+    },
+    {
+      "id": "filtro_cabina",
+      "nombre": "Cambio de filtro de aire de cabina (A/C)",
+      "categoria": "confort",
+      "intervalo_km": 32000,
+      "intervalo_meses": 24,
+      "intervalo_severo_km": 16000,
+      "especificacion": "Filtro de polen / carbón activado",
+      "notas": "Si el A/C huele a humedad o sopla débil, cámbialo antes."
+    },
+    {
+      "id": "bujias",
+      "nombre": "Cambio de bujías",
+      "categoria": "motor",
+      "intervalo_km": 160000,
+      "intervalo_meses": null,
+      "especificacion": "Bujías de iridio/platino específicas para 2.0L GDI (4 piezas)",
+      "notas": "Si hay jaloneos o check engine con códigos P0300-P0304, revisar bujías y bobinas antes del intervalo."
+    },
+    {
+      "id": "frenos_inspeccion",
+      "nombre": "Inspección de frenos (balatas, discos y tambores/discos traseros)",
+      "categoria": "frenos",
+      "intervalo_km": 16000,
+      "intervalo_meses": 12,
+      "especificacion": "Cambiar balatas con 3 mm o menos de material",
+      "notas": "Las balatas delanteras suelen durar 40,000-60,000 km según el manejo. Según la versión, los frenos traseros pueden ser de tambor o de disco."
+    },
+    {
+      "id": "liquido_frenos",
+      "nombre": "Cambio de líquido de frenos",
+      "categoria": "frenos",
+      "intervalo_km": null,
+      "intervalo_meses": 36,
+      "especificacion": "DOT 4 LV",
+      "notas": "El líquido absorbe humedad con el tiempo aunque el auto se use poco. Cambiar cada 3 años sin importar el kilometraje."
+    },
+    {
+      "id": "anticongelante",
+      "nombre": "Cambio de anticongelante (refrigerante)",
+      "categoria": "enfriamiento",
+      "intervalo_km": 80000,
+      "intervalo_meses": 60,
+      "primer_cambio_km": 240000,
+      "primer_cambio_meses": 120,
+      "especificacion": "Motorcraft Orange VC-3-B (50/50 con agua desmineralizada)",
+      "notas": "Ford indica el primer cambio a los 10 años / 240,000 km, después cada 5 años / 80,000 km. Un Focus 2015 ya pasó los 10 años: si no hay registro del cambio, hacerlo ya. Revisar el nivel del depósito con el motor frío cada mes."
+    },
+    {
+      "id": "rotacion_llantas",
+      "nombre": "Rotación de llantas",
+      "categoria": "llantas",
+      "intervalo_km": 10000,
+      "intervalo_meses": 6,
+      "especificacion": "Patrón cruzado hacia adelante (tracción delantera)",
+      "notas": "Aprovechar para revisar presión (ver etiqueta en el marco de la puerta del conductor), desgaste irregular y alineación."
+    },
+    {
+      "id": "bateria_revision",
+      "nombre": "Revisión de batería y terminales",
+      "categoria": "electrico",
+      "intervalo_km": null,
+      "intervalo_meses": 6,
+      "especificacion": "Prueba de carga y voltaje (12.4-12.7 V en reposo)",
+      "notas": "Limpiar sulfato de las terminales. Hacer prueba de carga antes de cada verano."
+    }
+  ],
+  "bateria": {
+    "marca": "Duralast Gold",
+    "grupo": "96R",
+    "fecha_instalacion": "2026-11-01T00:00:00Z",
+    "fecha_instalacion_es_aproximada": true,
+    "garantia_reemplazo_meses": 36,
+    "garantia_vence": "2029-11-01T00:00:00Z",
+    "vida_util_estimada_meses": 48,
+    "tienda": "AutoZone",
+    "notas": "Garantía de reemplazo gratuito de 3 años. Guardar el ticket. Ajustar la fecha exacta de instalación con el recibo."
+  }
+}
