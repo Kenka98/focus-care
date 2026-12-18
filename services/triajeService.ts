@@ -5,6 +5,8 @@
 import testigosJson from '../data/testigos.json';
 import triajeJson from '../data/triaje.json';
 
+import { leerGuias, type GuiaVisual } from './guias';
+
 export type Urgencia = 'verde' | 'amarillo' | 'rojo';
 
 /** Iconos de expo-symbols: `sf` en iOS, `md` (Material Symbols) en Android. */
@@ -41,6 +43,8 @@ export type NodoResultado = {
   causas_probables: CausaProbable[];
   que_hacer: string;
   decirle_al_mecanico: string;
+  /** Ilustraciones de apoyo (validadas al leer el nodo). */
+  guias: GuiaVisual[];
 };
 
 export type NodoTriaje = NodoPregunta | NodoResultado;
@@ -54,7 +58,7 @@ export const LEYENDA_TRIAJE = triajeJson.leyenda_urgencia as Record<Urgencia, st
 export function obtenerNodo(id: string): NodoTriaje {
   const nodo = nodos[id];
   if (!nodo) throw new Error(`Nodo de triaje no encontrado: ${id}`);
-  return nodo;
+  return nodo.tipo === 'resultado' ? { ...nodo, guias: leerGuias(nodo.guias) } : nodo;
 }
 
 // ---------------------------------------------------------------------------

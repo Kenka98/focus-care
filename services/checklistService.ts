@@ -5,6 +5,7 @@
 import checklistJson from '../data/checklist.json';
 
 import type { Checklist, ChecklistItem } from './carRepository';
+import { leerGuias, type GuiaVisual } from './guias';
 import type { Urgencia } from './triajeService';
 
 export type PuntoChecklist = {
@@ -12,6 +13,8 @@ export type PuntoChecklist = {
   texto: string;
   ayuda: string;
   urgenciaSiFalla: Urgencia;
+  /** Ilustraciones de apoyo (dónde está / cómo se debe ver). */
+  guias: GuiaVisual[];
 };
 
 export type SeccionChecklist = {
@@ -31,6 +34,7 @@ export const SECCIONES: SeccionChecklist[] = checklistJson.secciones.map((s) => 
     texto: i.texto,
     ayuda: i.ayuda,
     urgenciaSiFalla: i.urgencia_si_falla as Urgencia,
+    guias: leerGuias((i as { guias?: unknown }).guias),
   })),
 }));
 

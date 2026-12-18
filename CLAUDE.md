@@ -55,6 +55,7 @@ App móvil personal para el cuidado y mantenimiento de un **Ford Focus 2015 SE H
 - Tokens en `src/constants/theme.ts`: `Tema` (colores), `Tipo` (escala tipográfica), `Radio`, `Spacing`. `Colors`/`Palette` son alias de compatibilidad; en código nuevo usar `Tema`.
 - Componentes base en `src/components/ui/`: `Pantalla` (estructura de cada pestaña), `Texto`, `Tarjeta`, `Stat`, `Medidor` y `BarraSegmentos` (tacómetro/LED sin SVG), `Hoja` (formularios modales), `BotonFlotante`, `Segmento`, `form.tsx` (`Campo`, `Boton`, `Chip`, `Interruptor`), `Icono`.
 - Formularios: en `Hoja` abierta con `BotonFlotante` "+" o al tocar un registro (edición). Reiniciar la hoja cambiando su `key`.
+- Guías visuales (`src/components/guias/`): mapa del cofre e ilustraciones dibujadas con vistas (sin imágenes con derechos de Ford; el repo es público). Se referencian desde los JSON con `"guias": [{"tipo": "cofre", "punto": "bateria"}]` (tipos en `services/guias.ts`).
 - Ícono y splash: `scripts/generar-icono.swift` (CoreGraphics, sin dependencias). Ver comentario del script para regenerar.
 
 ## Formatos estándar (obligatorio en todo campo nuevo)

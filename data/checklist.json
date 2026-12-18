@@ -11,13 +11,23 @@
           "id": "llantas_presion",
           "texto": "Las 4 llantas se ven bien infladas",
           "ayuda": "Compáralas entre sí. Si una se ve más baja, mide la presión en la gasolinera. La presión correcta está en la etiqueta del marco de la puerta del conductor.",
-          "urgencia_si_falla": "amarillo"
+          "urgencia_si_falla": "amarillo",
+          "guias": [
+            {
+              "tipo": "llantas"
+            }
+          ]
         },
         {
           "id": "llantas_estado",
           "texto": "Llantas sin chipotes, cortes ni desgaste disparejo",
           "ayuda": "Revisa los costados (chipotes = riesgo de reventón) y que el dibujo no esté gastado más de un lado. Desgaste por dentro o por fuera indica alineación.",
-          "urgencia_si_falla": "rojo"
+          "urgencia_si_falla": "rojo",
+          "guias": [
+            {
+              "tipo": "llantas"
+            }
+          ]
         },
         {
           "id": "luces_delanteras",
@@ -47,37 +57,75 @@
           "id": "aceite",
           "texto": "Aceite entre MIN y MAX en la bayoneta",
           "ayuda": "Con el motor frío o apagado unos minutos y el auto en plano: saca la bayoneta, límpiala, métela hasta el fondo y vuelve a sacarla. Debe quedar entre MIN y MAX. Si falta, rellena con 5W-20 que cumpla WSS-M2C945-A (Motorcraft MXO-5W20-QSP) sin pasar de MAX. Negro y espeso = cambio pronto.",
-          "urgencia_si_falla": "amarillo"
+          "urgencia_si_falla": "amarillo",
+          "guias": [
+            {
+              "tipo": "cofre",
+              "punto": "aceite_bayoneta"
+            },
+            {
+              "tipo": "bayoneta"
+            }
+          ]
         },
         {
           "id": "anticongelante",
           "texto": "Anticongelante entre MIN y MAX del depósito",
           "ayuda": "Con el motor FRÍO, el nivel debe estar entre MIN y MAX del depósito. NUNCA abras el tapón en caliente. Usa Motorcraft Orange prediluido (VC-3DIL-B); no lo mezcles con anticongelante verde.",
-          "urgencia_si_falla": "amarillo"
+          "urgencia_si_falla": "amarillo",
+          "guias": [
+            {
+              "tipo": "cofre",
+              "punto": "anticongelante"
+            }
+          ]
         },
         {
           "id": "liquido_frenos",
           "texto": "Líquido de frenos cerca de MAX",
           "ayuda": "Depósito en la parte trasera del cofre, del lado del conductor. Debe estar entre MIN y MAX (DOT 4 LV, Motorcraft PM-20). Si bajó mucho, puede haber fuga o balatas muy gastadas.",
-          "urgencia_si_falla": "rojo"
+          "urgencia_si_falla": "rojo",
+          "guias": [
+            {
+              "tipo": "cofre",
+              "punto": "liquido_frenos"
+            }
+          ]
         },
         {
           "id": "limpiaparabrisas_liquido",
           "texto": "Líquido limpiaparabrisas con nivel",
           "ayuda": "Tapón con el símbolo del parabrisas. Rellena con agua y líquido limpiador (no jabón de trastes).",
-          "urgencia_si_falla": "verde"
+          "urgencia_si_falla": "verde",
+          "guias": [
+            {
+              "tipo": "cofre",
+              "punto": "limpiaparabrisas"
+            }
+          ]
         },
         {
           "id": "bateria",
           "texto": "Terminales de batería limpias y firmes",
           "ayuda": "Sin polvo blanco o verde (sulfato). Las terminales no deben moverse al empujarlas con la mano.",
-          "urgencia_si_falla": "amarillo"
+          "urgencia_si_falla": "amarillo",
+          "guias": [
+            {
+              "tipo": "cofre",
+              "punto": "bateria"
+            }
+          ]
         },
         {
           "id": "mangueras",
           "texto": "Mangueras y banda sin grietas ni fugas",
           "ayuda": "Busca grietas en la banda de accesorios, mangueras hinchadas o manchas húmedas alrededor del motor.",
-          "urgencia_si_falla": "amarillo"
+          "urgencia_si_falla": "amarillo",
+          "guias": [
+            {
+              "tipo": "cofre"
+            }
+          ]
         }
       ]
     },
@@ -89,7 +137,12 @@
           "id": "fugas",
           "texto": "Sin manchas nuevas donde se estaciona",
           "ayuda": "Agua transparente del A/C es normal. Naranja = anticongelante, café/negro = aceite, rojizo = transmisión. Usa el Triaje si encuentras algo.",
-          "urgencia_si_falla": "amarillo"
+          "urgencia_si_falla": "amarillo",
+          "guias": [
+            {
+              "tipo": "fugas"
+            }
+          ]
         }
       ]
     },

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import type { PuntoChecklist } from '../../../services/checklistService';
 
+import { GuiasVisuales } from '@/components/guias/guias-visuales';
 import { URGENCIA } from '@/components/triaje/urgencia';
 import { Texto } from '@/components/ui/texto';
 import { Radio, Spacing, Tema } from '@/constants/theme';
@@ -34,13 +35,20 @@ export function PuntoRevision({ punto, respuesta, onResponder, onNota }: Props) 
 
       <Pressable onPress={() => setVerAyuda((v) => !v)} hitSlop={8} accessibilityRole="button">
         <Texto variante="detalle" tono="acento">
-          {verAyuda ? 'Ocultar ayuda' : '¿Cómo revisarlo?'}
+          {verAyuda
+            ? 'Ocultar ayuda'
+            : punto.guias.length > 0
+              ? '¿Cómo revisarlo? · con ilustración'
+              : '¿Cómo revisarlo?'}
         </Texto>
       </Pressable>
       {verAyuda && (
-        <Texto variante="detalle" tono="sec">
-          {punto.ayuda}
-        </Texto>
+        <>
+          <Texto variante="detalle" tono="sec">
+            {punto.ayuda}
+          </Texto>
+          <GuiasVisuales guias={punto.guias} />
+        </>
       )}
 
       <View style={styles.botones}>

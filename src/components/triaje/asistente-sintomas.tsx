@@ -13,6 +13,7 @@ import {
   type OpcionTriaje,
 } from '../../../services/triajeService';
 
+import { GuiasVisuales } from '@/components/guias/guias-visuales';
 import { URGENCIA } from '@/components/triaje/urgencia';
 import { Boton } from '@/components/ui/form';
 import { Icono } from '@/components/ui/icono';
@@ -169,6 +170,8 @@ function Resultado({ nodo, respuestas }: { nodo: NodoResultado; respuestas: stri
           );
         })}
       </View>
+
+      <GuiasVisuales guias={nodo.guias} />
 
       <View style={styles.tarjeta}>
         <Text style={styles.seccion}>Qué hacer ahora</Text>

@@ -308,7 +308,12 @@
         }
       ],
       "que_hacer": "Agenda revisión de frenos esta semana. Si el chillido solo dura los primeros frenones de la mañana, puede ser humedad y no es grave.",
-      "decirle_al_mecanico": "Chillido agudo de adelante al frenar. Revisen grosor de balatas delanteras y estado de los discos. ¿Necesitan rectificado o cambio de discos?"
+      "decirle_al_mecanico": "Chillido agudo de adelante al frenar. Revisen grosor de balatas delanteras y estado de los discos. ¿Necesitan rectificado o cambio de discos?",
+      "guias": [
+        {
+          "tipo": "balatas"
+        }
+      ]
     },
     "r_frenos_traseros": {
       "tipo": "resultado",
@@ -329,7 +334,12 @@
         }
       ],
       "que_hacer": "Agenda revisión esta semana.",
-      "decirle_al_mecanico": "Chillido de atrás al frenar. Revisen frenos traseros (tambor o disco según la versión), ajuste del freno de mano y limpieza."
+      "decirle_al_mecanico": "Chillido de atrás al frenar. Revisen frenos traseros (tambor o disco según la versión), ajuste del freno de mano y limpieza.",
+      "guias": [
+        {
+          "tipo": "balatas"
+        }
+      ]
     },
     "r_frenos_metal": {
       "tipo": "resultado",
@@ -346,7 +356,12 @@
         }
       ],
       "que_hacer": "Maneja solo lo indispensable y despacio hasta el taller más cercano. Cada frenada daña más el disco y reduce la capacidad de frenado.",
-      "decirle_al_mecanico": "Ruido de raspado metálico al frenar. Creo que las balatas se acabaron. Revisen discos y calipers, probablemente necesiten cambio."
+      "decirle_al_mecanico": "Ruido de raspado metálico al frenar. Creo que las balatas se acabaron. Revisen discos y calipers, probablemente necesiten cambio.",
+      "guias": [
+        {
+          "tipo": "balatas"
+        }
+      ]
     },
     "r_frenos_discos": {
       "tipo": "resultado",
@@ -388,7 +403,16 @@
         }
       ],
       "que_hacer": "No manejes. Revisa el nivel del depósito de líquido de frenos. Pide grúa.",
-      "decirle_al_mecanico": "Pedal de freno esponjoso o que se va al fondo (o hay líquido cerca de una rueda). Revisen fugas, nivel, cilindro maestro y purguen el sistema con DOT 4 LV."
+      "decirle_al_mecanico": "Pedal de freno esponjoso o que se va al fondo (o hay líquido cerca de una rueda). Revisen fugas, nivel, cilindro maestro y purguen el sistema con DOT 4 LV.",
+      "guias": [
+        {
+          "tipo": "cofre",
+          "punto": "liquido_frenos"
+        },
+        {
+          "tipo": "fugas"
+        }
+      ]
     },
     "r_frenos_jala": {
       "tipo": "resultado",
@@ -527,7 +551,12 @@
         }
       ],
       "que_hacer": "Revisa visualmente las llantas buscando chipotes. Si hay chipote, cámbiala por la de refacción (riesgo de reventón). Si no, agenda balanceo.",
-      "decirle_al_mecanico": "Vibración en el volante arriba de 80 km/h. Balanceo de las 4 llantas y revisen si algún rin está doblado o alguna llanta tiene chipote."
+      "decirle_al_mecanico": "Vibración en el volante arriba de 80 km/h. Balanceo de las 4 llantas y revisen si algún rin está doblado o alguna llanta tiene chipote.",
+      "guias": [
+        {
+          "tipo": "llantas"
+        }
+      ]
     },
     "r_alineacion": {
       "tipo": "resultado",
@@ -548,7 +577,12 @@
         }
       ],
       "que_hacer": "Revisa la presión de las 4 llantas primero. Si sigue, agenda alineación.",
-      "decirle_al_mecanico": "El auto se va hacia la [izquierda/derecha] sin frenar. Alineación y revisión de terminales de dirección."
+      "decirle_al_mecanico": "El auto se va hacia la [izquierda/derecha] sin frenar. Alineación y revisión de terminales de dirección.",
+      "guias": [
+        {
+          "tipo": "llantas"
+        }
+      ]
     },
     "r_falla_encendido": {
       "tipo": "resultado",
@@ -666,7 +700,13 @@
         }
       ],
       "que_hacer": "Revisa que las terminales estén apretadas y limpias. Intenta pasar corriente. Tu batería Duralast Gold tiene garantía de reemplazo: si falla, llévala a AutoZone con el ticket para probarla gratis.",
-      "decirle_al_mecanico": "Hace clic-clic y no da marcha. La batería es Duralast Gold de noviembre 2026. Hagan prueba de batería, alternador y motor de arranque, y revisen tierras."
+      "decirle_al_mecanico": "Hace clic-clic y no da marcha. La batería es Duralast Gold de noviembre 2026. Hagan prueba de batería, alternador y motor de arranque, y revisen tierras.",
+      "guias": [
+        {
+          "tipo": "cofre",
+          "punto": "bateria"
+        }
+      ]
     },
     "r_valvula_purga": {
       "tipo": "resultado",
@@ -717,7 +757,12 @@
         }
       ],
       "que_hacer": "Agenda cambio pronto. Si la banda se rompe, dejas de tener alternador y A/C.",
-      "decirle_al_mecanico": "Chillido agudo al encender o al prender el A/C. Revisen banda de accesorios, tensor y poleas."
+      "decirle_al_mecanico": "Chillido agudo al encender o al prender el A/C. Revisen banda de accesorios, tensor y poleas.",
+      "guias": [
+        {
+          "tipo": "cofre"
+        }
+      ]
     },
     "r_anticongelante": {
       "tipo": "resultado",
@@ -742,7 +787,16 @@
         }
       ],
       "que_hacer": "Vigila la temperatura. Si sube o sale vapor, orilla y apaga. No abras el depósito en caliente. Con el motor frío, revisa el nivel y rellena con Motorcraft Orange.",
-      "decirle_al_mecanico": "Olor dulce / charco naranja / vapor. Hagan prueba de presión del sistema de enfriamiento. Revisen depósito, mangueras, bomba de agua y termostato."
+      "decirle_al_mecanico": "Olor dulce / charco naranja / vapor. Hagan prueba de presión del sistema de enfriamiento. Revisen depósito, mangueras, bomba de agua y termostato.",
+      "guias": [
+        {
+          "tipo": "cofre",
+          "punto": "anticongelante"
+        },
+        {
+          "tipo": "fugas"
+        }
+      ]
     },
     "r_fuga_aceite": {
       "tipo": "resultado",
@@ -763,7 +817,15 @@
         }
       ],
       "que_hacer": "Revisa el nivel de aceite con la bayoneta cada semana hasta repararlo. Si el testigo de presión de aceite se enciende, detente de inmediato.",
-      "decirle_al_mecanico": "Olor a aceite quemado / manchas de aceite debajo. Revisen tapa de punterías, tapón del cárter, filtro y retenes."
+      "decirle_al_mecanico": "Olor a aceite quemado / manchas de aceite debajo. Revisen tapa de punterías, tapón del cárter, filtro y retenes.",
+      "guias": [
+        {
+          "tipo": "bayoneta"
+        },
+        {
+          "tipo": "fugas"
+        }
+      ]
     },
     "r_embrague": {
       "tipo": "resultado",
@@ -810,7 +872,12 @@
         }
       ],
       "que_hacer": "Es normal. Si en cambio notas agua dentro del auto (tapete del pasajero mojado), el drenaje del A/C está tapado.",
-      "decirle_al_mecanico": "Solo si hay agua dentro: revisen y destapen el drenaje del evaporador del A/C."
+      "decirle_al_mecanico": "Solo si hay agua dentro: revisen y destapen el drenaje del evaporador del A/C.",
+      "guias": [
+        {
+          "tipo": "fugas"
+        }
+      ]
     },
     "r_limpiaparabrisas": {
       "tipo": "resultado",
@@ -823,7 +890,16 @@
         }
       ],
       "que_hacer": "No afecta el manejo. Repara cuando te convenga.",
-      "decirle_al_mecanico": "Fuga de líquido azul. Revisen depósito, bomba y mangueras del limpiaparabrisas."
+      "decirle_al_mecanico": "Fuga de líquido azul. Revisen depósito, bomba y mangueras del limpiaparabrisas.",
+      "guias": [
+        {
+          "tipo": "cofre",
+          "punto": "limpiaparabrisas"
+        },
+        {
+          "tipo": "fugas"
+        }
+      ]
     }
   }
 }
