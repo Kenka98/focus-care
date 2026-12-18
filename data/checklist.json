@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "titulo": "Revisión visual de 5 minutos",
+  "recomendacion": "Hazla cada semana o antes de un viaje en carretera, con el auto en piso plano y el motor frío (o apagado al menos 5 minutos).",
+  "secciones": [
+    {
+      "id": "exterior",
+      "titulo": "Por fuera",
+      "items": [
+        {
+          "id": "llantas_presion",
+          "texto": "Las 4 llantas se ven bien infladas",
+          "ayuda": "Compáralas entre sí. Si una se ve más baja, mide la presión en la gasolinera. La presión correcta está en la etiqueta del marco de la puerta del conductor.",
+          "urgencia_si_falla": "amarillo"
+        },
+        {
+          "id": "llantas_estado",
+          "texto": "Llantas sin chipotes, cortes ni desgaste disparejo",
+          "ayuda": "Revisa los costados (chipotes = riesgo de reventón) y que el dibujo no esté gastado más de un lado. Desgaste por dentro o por fuera indica alineación.",
+          "urgencia_si_falla": "rojo"
+        },
+        {
+          "id": "luces_delanteras",
+          "texto": "Luces bajas, altas y direccionales delanteras",
+          "ayuda": "Enciéndelas con el auto estacionado frente a una pared o cochera y obsérvalas desde fuera.",
+          "urgencia_si_falla": "amarillo"
+        },
+        {
+          "id": "luces_traseras",
+          "texto": "Calaveras, luces de freno y reversa",
+          "ayuda": "Pide a alguien que vea mientras frenas y metes reversa, o fíjate en el reflejo en una pared o vidrio.",
+          "urgencia_si_falla": "amarillo"
+        },
+        {
+          "id": "parabrisas",
+          "texto": "Parabrisas sin estrellas y plumas que limpian bien",
+          "ayuda": "Una estrella pequeña se puede reparar; si crece hay que cambiar el parabrisas. Plumas que dejan rayas o rechinan: cámbialas.",
+          "urgencia_si_falla": "verde"
+        }
+      ]
+    },
+    {
+      "id": "cofre",
+      "titulo": "Bajo el cofre (motor frío)",
+      "items": [
+        {
+          "id": "aceite",
+          "texto": "Aceite entre MIN y MAX en la bayoneta",
+          "ayuda": "Saca la bayoneta (manija amarilla), límpiala, métela hasta el fondo y vuelve a sacarla. Si está bajo, rellena con 5W-20. Negro y espeso = cambio pronto.",
+          "urgencia_si_falla": "amarillo"
+        },
+        {
+          "id": "anticongelante",
+          "texto": "Anticongelante entre MIN y MAX del depósito",
+          "ayuda": "Depósito blanco translúcido. NUNCA abras el tapón con el motor caliente. Debe ser color naranja (Motorcraft Orange).",
+          "urgencia_si_falla": "amarillo"
+        },
+        {
+          "id": "liquido_frenos",
+          "texto": "Líquido de frenos cerca de MAX",
+          "ayuda": "Depósito pequeño en la parte trasera del cofre, del lado del conductor. Si bajó mucho, puede haber fuga o balatas muy gastadas.",
+          "urgencia_si_falla": "rojo"
+        },
+        {
+          "id": "limpiaparabrisas_liquido",
+          "texto": "Líquido limpiaparabrisas con nivel",
+          "ayuda": "Tapón con el símbolo del parabrisas. Rellena con agua y líquido limpiador (no jabón de trastes).",
+          "urgencia_si_falla": "verde"
+        },
+        {
+          "id": "bateria",
+          "texto": "Terminales de batería limpias y firmes",
+          "ayuda": "Sin polvo blanco o verde (sulfato). Las terminales no deben moverse al empujarlas con la mano.",
+          "urgencia_si_falla": "amarillo"
+        },
+        {
+          "id": "mangueras",
+          "texto": "Mangueras y banda sin grietas ni fugas",
+          "ayuda": "Busca grietas en la banda de accesorios, mangueras hinchadas o manchas húmedas alrededor del motor.",
+          "urgencia_si_falla": "amarillo"
+        }
+      ]
+    },
+    {
+      "id": "piso",
+      "titulo": "Debajo del auto",
+      "items": [
+        {
+          "id": "fugas",
+          "texto": "Sin manchas nuevas donde se estaciona",
+          "ayuda": "Agua transparente del A/C es normal. Naranja = anticongelante, café/negro = aceite, rojizo = transmisión. Usa el Triaje si encuentras algo.",
+          "urgencia_si_falla": "amarillo"
+        }
+      ]
+    },
+    {
+      "id": "interior",
+      "titulo": "Desde el asiento",
+      "items": [
+        {
+          "id": "testigos",
+          "texto": "Al encender, todos los testigos se apagan",
+          "ayuda": "Es normal que se enciendan unos segundos al arrancar. Si alguno se queda encendido, búscalo en Triaje → Testigos.",
+          "urgencia_si_falla": "rojo"
+        },
+        {
+          "id": "pedal_freno",
+          "texto": "Pedal de freno firme",
+          "ayuda": "Con el motor encendido, pisa el freno: debe sentirse firme y no irse al fondo ni sentirse esponjoso.",
+          "urgencia_si_falla": "rojo"
+        },
+        {
+          "id": "claxon_cinturones",
+          "texto": "Claxon y cinturones funcionan",
+          "ayuda": "Toca el claxon. Jala fuerte cada cinturón: debe bloquearse y retraerse bien.",
+          "urgencia_si_falla": "amarillo"
+        }
+      ]
+    }
+  ]
+}

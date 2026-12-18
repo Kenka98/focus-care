@@ -34,9 +34,15 @@ App móvil personal para el cuidado y mantenimiento de un **Ford Focus 2015 SE H
   3. `gasolina.tsx`: Registro de cargas (odómetro, litros, total MXN) y cálculo de km/L.
   4. `triaje.tsx`: Árbol de decisión de síntomas/ruidos + catálogo de testigos del tablero.
   5. `checklist.tsx`: Revisión visual rápida de 5 minutos.
-- `data/` -> Catálogos JSON estáticos (`focus2015.json`, `testigos.json`, `triaje.json`).
+- `data/` -> Catálogos JSON estáticos (`focus2015.json`, `testigos.json`, `triaje.json`, `checklist.json`).
 - `db/` -> Esquema SQLite y conexión (`database.ts`).
-- `services/` -> Capa de acceso a datos (`carRepository.ts`).
+- `services/` -> Capa de acceso a datos (`carRepository.ts`) y lógica pura sobre catálogos (`mantenimientoService.ts`, `triajeService.ts`, `checklistService.ts`).
+
+## Gestor de paquetes
+- Usar **pnpm** (`pnpm-lock.yaml`). No usar npm/yarn ni crear `package-lock.json`.
+- Instalar dependencias de Expo con `pnpm expo install <paquete>`.
+- Verificar con `pnpm exec tsc --noEmit` y `pnpm expo lint`.
+- Se prueba en Android (POCO X7 Pro) con Expo Go.
 
 ## Reglas para editar código
 - No agregar librerías externas sin confirmar antes.

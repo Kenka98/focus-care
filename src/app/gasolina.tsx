@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -8,11 +8,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
-  TextInput,
   View,
-  type KeyboardTypeOptions,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -22,43 +20,32 @@ import {
   GASOLINERA_POR_DEFECTO,
   guardarCarga,
   obtenerCargas,
+  validarOrdenCarga,
   type CargaGasolina,
 } from '../../services/carRepository';
 
+import { Boton, Campo, Interruptor } from '@/components/ui/form';
 import { BottomTabInset, Colors, Palette, Spacing } from '@/constants/theme';
+import {
+  fechaCorta,
+  fmtFecha,
+  fmtMxn,
+  fmtNumero,
+  parsearDecimal,
+  parsearEntero,
+  parsearFechaCorta,
+} from '@/utils/formato';
 
 const c = Colors.dark;
-
-// ---------------------------------------------------------------------------
-// Formato y parseo (es-MX)
-// ---------------------------------------------------------------------------
-
-const fmtNumero = (n: number, decimales = 0) =>
-  n.toLocaleString('es-MX', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
-
-const fmtMxn = (n: number) =>
-  n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2 });
-
-const fmtFecha = (iso: string) =>
-  new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
-
-/** Odómetro: solo dígitos (ignora separadores de miles). */
-const parsearEntero = (texto: string) => {
-  const limpio = texto.replace(/\D/g, '');
-  return limpio ? Number(limpio) : NaN;
-};
-
-/** Litros / pesos: acepta coma o punto decimal. */
-const parsearDecimal = (texto: string) => {
-  const limpio = texto.replace(',', '.').replace(/[^0-9.]/g, '');
-  return limpio ? Number(limpio) : NaN;
-};
 
 // ---------------------------------------------------------------------------
 // Pantalla
 // ---------------------------------------------------------------------------
 
 export default function GasolinaScreen() {
+  const scroll = useRef<ScrollViewInstance>(null);
+  const formY = useRef(0);
+
   const [cargas, setCargas] = useState<CargaGasolina[]>([]);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
@@ -68,6 +55,9 @@ export default function GasolinaScreen() {
   const [total, setTotal] = useState('');
   const [gasolinera, setGasolinera] = useState(GASOLINERA_POR_DEFECTO);
   const [tanqueLleno, setTanqueLleno] = useState(true);
+  const [fecha, setFecha] = useState(fechaCorta());
+  /** Carga que se está editando; `null` = capturando una nueva. */
+  const [editando, setEditando] = useState<CargaGasolina | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [errorForm, setErrorForm] = useState<string | null>(null);
   const [mensajeOk, setMensajeOk] = useState<string | null>(null);
@@ -99,6 +89,40 @@ export default function GasolinaScreen() {
       ? totalNum / litrosNum
       : null;
 
+  function limpiarFormulario() {
+    setOdometro('');
+    setLitros('');
+    setTotal('');
+    setGasolinera(GASOLINERA_POR_DEFECTO);
+    setTanqueLleno(true);
+    setFecha(fechaCorta());
+    setEditando(null);
+    setErrorForm(null);
+  }
+
+  function iniciarEdicion(carga: CargaGasolina) {
+    setEditando(carga);
+    setOdometro(String(carga.odometroKm));
+    setLitros(String(carga.litros));
+    setTotal(String(carga.totalMxn));
+    setGasolinera(carga.gasolinera);
+    setTanqueLleno(carga.tanqueLleno);
+    setFecha(fechaCorta(new Date(carga.fecha)));
+    setErrorForm(null);
+    setMensajeOk(null);
+    scroll.current?.scrollTo({ y: formY.current, animated: true });
+  }
+
+  /**
+   * Fecha a guardar: si no cambió el texto se conserva la original (al editar)
+   * o la hora actual (carga nueva de hoy); si cambió, mediodía de ese día.
+   */
+  function resolverFecha(): string | null | undefined {
+    if (editando && fecha === fechaCorta(new Date(editando.fecha))) return editando.fecha;
+    if (!editando && fecha === fechaCorta()) return undefined;
+    return parsearFechaCorta(fecha);
+  }
+
   async function onGuardar() {
     setErrorForm(null);
     setMensajeOk(null);
@@ -109,25 +133,31 @@ export default function GasolinaScreen() {
       return setErrorForm('Escribe los litros cargados.');
     if (!Number.isFinite(totalNum) || totalNum <= 0)
       return setErrorForm('Escribe el total pagado en MXN.');
-    if (ultimoOdometro !== null && odo <= ultimoOdometro)
-      return setErrorForm(
-        `El odómetro debe ser mayor al de la última carga (${fmtNumero(ultimoOdometro)} km).`,
-      );
+
+    const fechaIso = resolverFecha();
+    if (fechaIso === null) return setErrorForm('Fecha inválida. Usa el formato DD/MM/AAAA.');
+
+    const errorOrden = validarOrdenCarga(cargas, {
+      id: editando?.id,
+      fecha: fechaIso ?? new Date().toISOString(),
+      odometroKm: odo,
+    });
+    if (errorOrden) return setErrorForm(errorOrden);
 
     setGuardando(true);
     try {
       await guardarCarga({
+        id: editando?.id,
+        fecha: fechaIso,
         odometroKm: odo,
         litros: litrosNum,
         totalMxn: totalNum,
         gasolinera,
         tanqueLleno,
       });
-      setOdometro('');
-      setLitros('');
-      setTotal('');
-      setTanqueLleno(true);
-      setMensajeOk('Carga guardada');
+      const editada = editando !== null;
+      limpiarFormulario();
+      setMensajeOk(editada ? 'Cambios guardados' : 'Carga guardada');
       await recargar();
     } catch (e) {
       setErrorForm(e instanceof Error ? e.message : String(e));
@@ -146,6 +176,7 @@ export default function GasolinaScreen() {
           text: 'Eliminar',
           style: 'destructive',
           onPress: () => {
+            if (editando?.id === carga.id) limpiarFormulario();
             void eliminarCarga(carga.id).then(recargar);
           },
         },
@@ -159,6 +190,7 @@ export default function GasolinaScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
+          ref={scroll}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled">
           <Text style={styles.titulo}>Gasolina</Text>
@@ -194,15 +226,25 @@ export default function GasolinaScreen() {
           </View>
 
           {/* Formulario */}
-          <View style={styles.tarjeta}>
-            <Text style={styles.subtitulo}>Nueva carga</Text>
+          <View
+            style={[styles.tarjeta, editando && styles.tarjetaEditando]}
+            onLayout={(e) => {
+              formY.current = e.nativeEvent.layout.y;
+            }}>
+            <Text style={styles.subtitulo}>
+              {editando ? `Editar carga del ${fmtFecha(editando.fecha)}` : 'Nueva carga'}
+            </Text>
 
             <Campo
               etiqueta="Odómetro (km)"
               valor={odometro}
               onChange={setOdometro}
               teclado="number-pad"
-              placeholder={ultimoOdometro !== null ? `Mayor a ${fmtNumero(ultimoOdometro)}` : 'Ej. 120500'}
+              placeholder={
+                !editando && ultimoOdometro !== null
+                  ? `Mayor a ${fmtNumero(ultimoOdometro)}`
+                  : 'Ej. 120500'
+              }
             />
             <View style={styles.filaCampos}>
               <View style={styles.flex}>
@@ -228,49 +270,55 @@ export default function GasolinaScreen() {
               Precio por litro: {precioLitro !== null ? fmtMxn(precioLitro) : '—'}
             </Text>
 
-            <Campo
-              etiqueta="Gasolinera"
-              valor={gasolinera}
-              onChange={setGasolinera}
-              placeholder={GASOLINERA_POR_DEFECTO}
-            />
-
-            <Pressable
-              style={styles.filaSwitch}
-              onPress={() => setTanqueLleno((v) => !v)}
-              accessibilityRole="switch"
-              accessibilityState={{ checked: tanqueLleno }}>
+            <View style={styles.filaCampos}>
               <View style={styles.flex}>
-                <Text style={styles.textoSwitch}>Tanque lleno</Text>
-                <Text style={styles.ayuda}>
-                  Apágalo si fue carga parcial. El km/L se calcula entre llenados.
-                </Text>
+                <Campo
+                  etiqueta="Gasolinera"
+                  valor={gasolinera}
+                  onChange={setGasolinera}
+                  placeholder={GASOLINERA_POR_DEFECTO}
+                />
               </View>
-              <Switch
-                value={tanqueLleno}
-                onValueChange={setTanqueLleno}
-                trackColor={{ true: Palette.primary, false: c.backgroundSelected }}
-                thumbColor={Palette.onPrimary}
-              />
-            </Pressable>
+              <View style={styles.campoFecha}>
+                <Campo
+                  etiqueta="Fecha"
+                  valor={fecha}
+                  onChange={setFecha}
+                  placeholder="DD/MM/AAAA"
+                  teclado="numbers-and-punctuation"
+                />
+              </View>
+            </View>
+
+            <Interruptor
+              titulo="Tanque lleno"
+              ayuda="Apágalo si fue carga parcial. El km/L se calcula entre llenados."
+              valor={tanqueLleno}
+              onChange={setTanqueLleno}
+            />
 
             {errorForm && <Text style={styles.error}>{errorForm}</Text>}
             {mensajeOk && <Text style={styles.ok}>{mensajeOk}</Text>}
 
-            <Pressable
+            <Boton
+              texto={editando ? 'Guardar cambios' : 'Guardar carga'}
               onPress={onGuardar}
-              disabled={guardando}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.boton,
-                (pressed || guardando) && styles.botonPresionado,
-              ]}>
-              {guardando ? (
-                <ActivityIndicator color={Palette.onPrimary} />
-              ) : (
-                <Text style={styles.botonTexto}>Guardar carga</Text>
-              )}
-            </Pressable>
+              cargando={guardando}
+            />
+            {editando && (
+              <View style={styles.filaCampos}>
+                <View style={styles.flex}>
+                  <Boton texto="Cancelar" variante="secundario" onPress={limpiarFormulario} />
+                </View>
+                <View style={styles.flex}>
+                  <Boton
+                    texto="Eliminar"
+                    variante="secundario"
+                    onPress={() => onEliminar(editando)}
+                  />
+                </View>
+              </View>
+            )}
           </View>
 
           {/* Historial */}
@@ -288,10 +336,12 @@ export default function GasolinaScreen() {
                   key={carga.id}
                   carga={carga}
                   kmL={rendimiento.porCarga[carga.id]}
+                  seleccionada={editando?.id === carga.id}
+                  onPress={() => iniciarEdicion(carga)}
                   onLongPress={() => onEliminar(carga)}
                 />
               ))}
-              <Text style={styles.ayudaCentro}>Mantén presionada una carga para eliminarla.</Text>
+              <Text style={styles.ayudaCentro}>Toca una carga para editarla; mantenla presionada para eliminarla.</Text>
             </>
           )}
         </ScrollView>
@@ -313,42 +363,26 @@ function Stat({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   );
 }
 
-type CampoProps = {
-  etiqueta: string;
-  valor: string;
-  onChange: (texto: string) => void;
-  placeholder?: string;
-  teclado?: KeyboardTypeOptions;
-};
-
-function Campo({ etiqueta, valor, onChange, placeholder, teclado = 'default' }: CampoProps) {
-  return (
-    <View style={styles.campo}>
-      <Text style={styles.etiqueta}>{etiqueta}</Text>
-      <TextInput
-        value={valor}
-        onChangeText={onChange}
-        placeholder={placeholder}
-        placeholderTextColor={c.textSecondary}
-        keyboardType={teclado}
-        style={styles.input}
-        selectionColor={Palette.primary}
-      />
-    </View>
-  );
-}
-
 type FilaCargaProps = {
   carga: CargaGasolina;
   kmL: number | undefined;
+  seleccionada: boolean;
+  onPress: () => void;
   onLongPress: () => void;
 };
 
-function FilaCarga({ carga, kmL, onLongPress }: FilaCargaProps) {
+function FilaCarga({ carga, kmL, seleccionada, onPress, onLongPress }: FilaCargaProps) {
   return (
     <Pressable
+      onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [styles.fila, pressed && styles.filaPresionada]}>
+      accessibilityRole="button"
+      accessibilityHint="Editar esta carga"
+      style={({ pressed }) => [
+        styles.fila,
+        seleccionada && styles.filaSeleccionada,
+        pressed && styles.filaPresionada,
+      ]}>
       <View style={styles.filaArriba}>
         <Text style={styles.filaFecha}>{fmtFecha(carga.fecha)}</Text>
         {kmL !== undefined ? (
@@ -407,39 +441,13 @@ const styles = StyleSheet.create({
   },
   statValor: { color: c.text, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
 
-  campo: { gap: Spacing.one },
   filaCampos: { flexDirection: 'row', gap: Spacing.two },
-  input: {
-    backgroundColor: Palette.input,
-    borderColor: Palette.border,
-    borderWidth: 1,
-    borderRadius: 12,
-    color: c.text,
-    fontSize: 22,
-    fontWeight: '600',
-    minHeight: 56,
-    paddingHorizontal: Spacing.three,
-  },
-  filaSwitch: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.three,
-    minHeight: 56,
-  },
-  textoSwitch: { color: c.text, fontSize: 18, fontWeight: '600' },
+  campoFecha: { width: 150 },
+  tarjetaEditando: { borderWidth: 2, borderColor: Palette.primary },
 
   error: { color: Palette.rojo, fontSize: 15, fontWeight: '600' },
   ok: { color: Palette.verde, fontSize: 15, fontWeight: '600' },
 
-  boton: {
-    backgroundColor: Palette.primary,
-    borderRadius: 14,
-    minHeight: 60,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  botonPresionado: { backgroundColor: Palette.primaryPressed },
-  botonTexto: { color: Palette.onPrimary, fontSize: 20, fontWeight: '700' },
 
   fila: {
     backgroundColor: c.backgroundElement,
@@ -448,6 +456,7 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
   },
   filaPresionada: { backgroundColor: c.backgroundSelected },
+  filaSeleccionada: { borderWidth: 2, borderColor: Palette.primary },
   filaArriba: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   filaFecha: { color: c.textSecondary, fontSize: 14, fontWeight: '600' },
   filaTotal: { color: c.text, fontSize: 22, fontWeight: '700', fontVariant: ['tabular-nums'] },

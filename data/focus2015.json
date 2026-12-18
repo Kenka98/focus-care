@@ -38,6 +38,7 @@
     {
       "id": "aceite_motor",
       "nombre": "Cambio de aceite de motor",
+      "nombre_corto": "Aceite",
       "categoria": "motor",
       "intervalo_km": 8000,
       "intervalo_meses": 6,
@@ -49,6 +50,7 @@
     {
       "id": "filtro_aceite",
       "nombre": "Cambio de filtro de aceite",
+      "nombre_corto": "Filtro de aceite",
       "categoria": "motor",
       "intervalo_km": 8000,
       "intervalo_meses": 6,
@@ -58,6 +60,7 @@
     {
       "id": "filtro_aire_motor",
       "nombre": "Cambio de filtro de aire del motor",
+      "nombre_corto": "Filtro de aire",
       "categoria": "motor",
       "intervalo_km": 48000,
       "intervalo_meses": 36,
@@ -68,6 +71,7 @@
     {
       "id": "filtro_cabina",
       "nombre": "Cambio de filtro de aire de cabina (A/C)",
+      "nombre_corto": "Filtro de cabina",
       "categoria": "confort",
       "intervalo_km": 32000,
       "intervalo_meses": 24,
@@ -78,6 +82,7 @@
     {
       "id": "bujias",
       "nombre": "Cambio de bujías",
+      "nombre_corto": "Bujías",
       "categoria": "motor",
       "intervalo_km": 160000,
       "intervalo_meses": null,
@@ -87,6 +92,7 @@
     {
       "id": "frenos_inspeccion",
       "nombre": "Inspección de frenos (balatas, discos y tambores/discos traseros)",
+      "nombre_corto": "Revisión de frenos",
       "categoria": "frenos",
       "intervalo_km": 16000,
       "intervalo_meses": 12,
@@ -96,6 +102,7 @@
     {
       "id": "liquido_frenos",
       "nombre": "Cambio de líquido de frenos",
+      "nombre_corto": "Líquido de frenos",
       "categoria": "frenos",
       "intervalo_km": null,
       "intervalo_meses": 36,
@@ -105,6 +112,7 @@
     {
       "id": "anticongelante",
       "nombre": "Cambio de anticongelante (refrigerante)",
+      "nombre_corto": "Anticongelante",
       "categoria": "enfriamiento",
       "intervalo_km": 80000,
       "intervalo_meses": 60,
@@ -116,6 +124,7 @@
     {
       "id": "rotacion_llantas",
       "nombre": "Rotación de llantas",
+      "nombre_corto": "Rotación de llantas",
       "categoria": "llantas",
       "intervalo_km": 10000,
       "intervalo_meses": 6,
@@ -125,6 +134,7 @@
     {
       "id": "bateria_revision",
       "nombre": "Revisión de batería y terminales",
+      "nombre_corto": "Revisión de batería",
       "categoria": "electrico",
       "intervalo_km": null,
       "intervalo_meses": 6,

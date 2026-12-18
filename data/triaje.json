@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "icon_set": "MaterialCommunityIcons",
+  "iconos": "expo-symbols: sf = SF Symbols (iOS), md = Material Symbols (Android)",
   "raiz": "inicio",
   "leyenda_urgencia": {
     "verde": "Puede esperar al próximo servicio. Vigílalo.",
@@ -13,25 +13,81 @@
       "categoria": "contexto",
       "texto": "¿Cuándo notas el problema?",
       "opciones": [
-        { "texto": "Al frenar", "icono": "car-brake-alert", "siguiente": "frenar_sintoma" },
-        { "texto": "Al girar el volante", "icono": "steering", "siguiente": "girar_sintoma" },
-        { "texto": "Al manejar o acelerar", "icono": "speedometer", "siguiente": "marcha_sintoma" },
-        { "texto": "Al pasar baches o topes", "icono": "road-variant", "siguiente": "baches_ubicacion" },
-        { "texto": "Al encender o con el auto detenido", "icono": "key", "siguiente": "encendido_sintoma" },
-        { "texto": "Olor, humo o charco debajo", "icono": "water-alert", "siguiente": "olor_sintoma" }
+        {
+          "texto": "Al frenar",
+          "icono": {
+            "sf": "exclamationmark.brakesignal",
+            "md": "do_not_step"
+          },
+          "siguiente": "frenar_sintoma"
+        },
+        {
+          "texto": "Al girar el volante",
+          "icono": {
+            "sf": "steeringwheel",
+            "md": "turn_right"
+          },
+          "siguiente": "girar_sintoma"
+        },
+        {
+          "texto": "Al manejar o acelerar",
+          "icono": {
+            "sf": "speedometer",
+            "md": "speed"
+          },
+          "siguiente": "marcha_sintoma"
+        },
+        {
+          "texto": "Al pasar baches o topes",
+          "icono": {
+            "sf": "road.lanes",
+            "md": "road"
+          },
+          "siguiente": "baches_ubicacion"
+        },
+        {
+          "texto": "Al encender o con el auto detenido",
+          "icono": {
+            "sf": "key.fill",
+            "md": "key"
+          },
+          "siguiente": "encendido_sintoma"
+        },
+        {
+          "texto": "Olor, humo o charco debajo",
+          "icono": {
+            "sf": "smoke.fill",
+            "md": "water_drop"
+          },
+          "siguiente": "olor_sintoma"
+        }
       ]
     },
-
     "frenar_sintoma": {
       "tipo": "pregunta",
       "categoria": "sintoma",
       "texto": "¿Qué sientes o escuchas al frenar?",
       "opciones": [
-        { "texto": "Chillido agudo", "siguiente": "frenar_chillido_ubicacion" },
-        { "texto": "Ruido metálico de raspado o molienda", "siguiente": "r_frenos_metal" },
-        { "texto": "Vibración en el volante o en el pedal", "siguiente": "r_frenos_discos" },
-        { "texto": "El pedal está esponjoso o se va al fondo", "siguiente": "r_frenos_hidraulico" },
-        { "texto": "El auto se jala hacia un lado", "siguiente": "r_frenos_jala" }
+        {
+          "texto": "Chillido agudo",
+          "siguiente": "frenar_chillido_ubicacion"
+        },
+        {
+          "texto": "Ruido metálico de raspado o molienda",
+          "siguiente": "r_frenos_metal"
+        },
+        {
+          "texto": "Vibración en el volante o en el pedal",
+          "siguiente": "r_frenos_discos"
+        },
+        {
+          "texto": "El pedal está esponjoso o se va al fondo",
+          "siguiente": "r_frenos_hidraulico"
+        },
+        {
+          "texto": "El auto se jala hacia un lado",
+          "siguiente": "r_frenos_jala"
+        }
       ]
     },
     "frenar_chillido_ubicacion": {
@@ -39,45 +95,87 @@
       "categoria": "ubicacion",
       "texto": "¿De dónde viene el chillido?",
       "opciones": [
-        { "texto": "De adelante", "siguiente": "r_balatas_delanteras" },
-        { "texto": "De atrás", "siguiente": "r_frenos_traseros" },
-        { "texto": "No estoy seguro", "siguiente": "r_balatas_delanteras" }
+        {
+          "texto": "De adelante",
+          "siguiente": "r_balatas_delanteras"
+        },
+        {
+          "texto": "De atrás",
+          "siguiente": "r_frenos_traseros"
+        },
+        {
+          "texto": "No estoy seguro",
+          "siguiente": "r_balatas_delanteras"
+        }
       ]
     },
-
     "girar_sintoma": {
       "tipo": "pregunta",
       "categoria": "sintoma",
       "texto": "¿Qué pasa al girar?",
       "opciones": [
-        { "texto": "Clic-clic-clic al girar con el volante a tope", "siguiente": "r_juntas_homocineticas" },
-        { "texto": "Crujido o rechinido al girar despacio (estacionando)", "siguiente": "r_bases_amortiguador" },
-        { "texto": "El volante se puso duro o salió mensaje de dirección", "siguiente": "r_epas" },
-        { "texto": "Zumbido que cambia al girar a un lado", "siguiente": "r_balero_rueda" }
+        {
+          "texto": "Clic-clic-clic al girar con el volante a tope",
+          "siguiente": "r_juntas_homocineticas"
+        },
+        {
+          "texto": "Crujido o rechinido al girar despacio (estacionando)",
+          "siguiente": "r_bases_amortiguador"
+        },
+        {
+          "texto": "El volante se puso duro o salió mensaje de dirección",
+          "siguiente": "r_epas"
+        },
+        {
+          "texto": "Zumbido que cambia al girar a un lado",
+          "siguiente": "r_balero_rueda"
+        }
       ]
     },
-
     "marcha_sintoma": {
       "tipo": "pregunta",
       "categoria": "sintoma",
       "texto": "¿Qué notas al manejar?",
       "opciones": [
-        { "texto": "Zumbido o rumor que sube con la velocidad", "siguiente": "r_balero_rueda" },
-        { "texto": "Tirones o vibración al arrancar desde alto (automático)", "siguiente": "r_powershift" },
-        { "texto": "Vibración en el volante a más de 80 km/h", "siguiente": "r_balanceo" },
-        { "texto": "El motor jalonea, falla o pierde fuerza", "siguiente": "r_falla_encendido" },
-        { "texto": "El auto se va hacia un lado sin frenar", "siguiente": "r_alineacion" }
+        {
+          "texto": "Zumbido o rumor que sube con la velocidad",
+          "siguiente": "r_balero_rueda"
+        },
+        {
+          "texto": "Tirones o vibración al arrancar desde alto (automático)",
+          "siguiente": "r_powershift"
+        },
+        {
+          "texto": "Vibración en el volante a más de 80 km/h",
+          "siguiente": "r_balanceo"
+        },
+        {
+          "texto": "El motor jalonea, falla o pierde fuerza",
+          "siguiente": "r_falla_encendido"
+        },
+        {
+          "texto": "El auto se va hacia un lado sin frenar",
+          "siguiente": "r_alineacion"
+        }
       ]
     },
-
     "baches_ubicacion": {
       "tipo": "pregunta",
       "categoria": "ubicacion",
       "texto": "¿De dónde viene el ruido o golpe?",
       "opciones": [
-        { "texto": "De adelante", "siguiente": "baches_tipo_adelante" },
-        { "texto": "De atrás", "siguiente": "r_suspension_trasera" },
-        { "texto": "No hay ruido, pero el auto rebota mucho", "siguiente": "r_amortiguadores" }
+        {
+          "texto": "De adelante",
+          "siguiente": "baches_tipo_adelante"
+        },
+        {
+          "texto": "De atrás",
+          "siguiente": "r_suspension_trasera"
+        },
+        {
+          "texto": "No hay ruido, pero el auto rebota mucho",
+          "siguiente": "r_amortiguadores"
+        }
       ]
     },
     "baches_tipo_adelante": {
@@ -85,21 +183,41 @@
       "categoria": "sintoma",
       "texto": "¿Cómo suena?",
       "opciones": [
-        { "texto": "Golpeteo seco o traqueteo (clonc-clonc)", "siguiente": "r_bieletas" },
-        { "texto": "Crujido o rechinido como de resorte", "siguiente": "r_bases_amortiguador" },
-        { "texto": "Golpe fuerte en topes y el volante se siente flojo", "siguiente": "r_terminales_direccion" }
+        {
+          "texto": "Golpeteo seco o traqueteo (clonc-clonc)",
+          "siguiente": "r_bieletas"
+        },
+        {
+          "texto": "Crujido o rechinido como de resorte",
+          "siguiente": "r_bases_amortiguador"
+        },
+        {
+          "texto": "Golpe fuerte en topes y el volante se siente flojo",
+          "siguiente": "r_terminales_direccion"
+        }
       ]
     },
-
     "encendido_sintoma": {
       "tipo": "pregunta",
       "categoria": "sintoma",
       "texto": "¿Qué pasa al encender o con el auto detenido?",
       "opciones": [
-        { "texto": "Hace clic-clic y no arranca", "siguiente": "r_arranque_electrico" },
-        { "texto": "Da marcha pero tarda en encender (sobre todo después de cargar gasolina)", "siguiente": "r_valvula_purga" },
-        { "texto": "Vibra mucho estando detenido", "siguiente": "encendido_vibra_contexto" },
-        { "texto": "Chillido agudo al encender o al prender el A/C", "siguiente": "r_banda" }
+        {
+          "texto": "Hace clic-clic y no arranca",
+          "siguiente": "r_arranque_electrico"
+        },
+        {
+          "texto": "Da marcha pero tarda en encender (sobre todo después de cargar gasolina)",
+          "siguiente": "r_valvula_purga"
+        },
+        {
+          "texto": "Vibra mucho estando detenido",
+          "siguiente": "encendido_vibra_contexto"
+        },
+        {
+          "texto": "Chillido agudo al encender o al prender el A/C",
+          "siguiente": "r_banda"
+        }
       ]
     },
     "encendido_vibra_contexto": {
@@ -107,21 +225,41 @@
       "categoria": "contexto",
       "texto": "¿La vibración aumenta al poner Drive o Reversa con el freno pisado?",
       "opciones": [
-        { "texto": "Sí, se siente un golpe o vibra más", "siguiente": "r_soportes_motor" },
-        { "texto": "No, el motor tiembla o se escucha disparejo siempre", "siguiente": "r_falla_encendido" }
+        {
+          "texto": "Sí, se siente un golpe o vibra más",
+          "siguiente": "r_soportes_motor"
+        },
+        {
+          "texto": "No, el motor tiembla o se escucha disparejo siempre",
+          "siguiente": "r_falla_encendido"
+        }
       ]
     },
-
     "olor_sintoma": {
       "tipo": "pregunta",
       "categoria": "sintoma",
       "texto": "¿Qué notas?",
       "opciones": [
-        { "texto": "Olor dulce o vapor blanco del cofre", "siguiente": "r_anticongelante" },
-        { "texto": "Olor a aceite quemado", "siguiente": "r_fuga_aceite" },
-        { "texto": "Olor a quemado fuerte (como a clutch)", "siguiente": "r_embrague" },
-        { "texto": "Olor a gasolina", "siguiente": "r_fuga_gasolina" },
-        { "texto": "Charco debajo del auto", "siguiente": "charco_color" }
+        {
+          "texto": "Olor dulce o vapor blanco del cofre",
+          "siguiente": "r_anticongelante"
+        },
+        {
+          "texto": "Olor a aceite quemado",
+          "siguiente": "r_fuga_aceite"
+        },
+        {
+          "texto": "Olor a quemado fuerte (como a clutch)",
+          "siguiente": "r_embrague"
+        },
+        {
+          "texto": "Olor a gasolina",
+          "siguiente": "r_fuga_gasolina"
+        },
+        {
+          "texto": "Charco debajo del auto",
+          "siguiente": "charco_color"
+        }
       ]
     },
     "charco_color": {
@@ -129,22 +267,45 @@
       "categoria": "sintoma",
       "texto": "¿De qué color es el líquido?",
       "opciones": [
-        { "texto": "Transparente como agua (debajo del lado del pasajero)", "siguiente": "r_condensacion_ac" },
-        { "texto": "Naranja o rosado, olor dulce", "siguiente": "r_anticongelante" },
-        { "texto": "Café o negro, aceitoso", "siguiente": "r_fuga_aceite" },
-        { "texto": "Amarillento y resbaloso cerca de una rueda", "siguiente": "r_frenos_hidraulico" },
-        { "texto": "Azul o verde claro", "siguiente": "r_limpiaparabrisas" }
+        {
+          "texto": "Transparente como agua (debajo del lado del pasajero)",
+          "siguiente": "r_condensacion_ac"
+        },
+        {
+          "texto": "Naranja o rosado, olor dulce",
+          "siguiente": "r_anticongelante"
+        },
+        {
+          "texto": "Café o negro, aceitoso",
+          "siguiente": "r_fuga_aceite"
+        },
+        {
+          "texto": "Amarillento y resbaloso cerca de una rueda",
+          "siguiente": "r_frenos_hidraulico"
+        },
+        {
+          "texto": "Azul o verde claro",
+          "siguiente": "r_limpiaparabrisas"
+        }
       ]
     },
-
     "r_balatas_delanteras": {
       "tipo": "resultado",
       "titulo": "Balatas delanteras gastadas",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Balatas delanteras llegando al límite (el testigo metálico chilla)", "probabilidad": "alta" },
-        { "causa": "Balatas cristalizadas o polvo acumulado", "probabilidad": "media" },
-        { "causa": "Humedad u óxido superficial en discos (si solo pasa en la mañana)", "probabilidad": "baja" }
+        {
+          "causa": "Balatas delanteras llegando al límite (el testigo metálico chilla)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Balatas cristalizadas o polvo acumulado",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Humedad u óxido superficial en discos (si solo pasa en la mañana)",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "Agenda revisión de frenos esta semana. Si el chillido solo dura los primeros frenones de la mañana, puede ser humedad y no es grave.",
       "decirle_al_mecanico": "Chillido agudo de adelante al frenar. Revisen grosor de balatas delanteras y estado de los discos. ¿Necesitan rectificado o cambio de discos?"
@@ -154,9 +315,18 @@
       "titulo": "Frenos traseros gastados o desajustados",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Balatas o zapatas traseras gastadas", "probabilidad": "alta" },
-        { "causa": "Tambores traseros desajustados o con polvo de balata", "probabilidad": "media" },
-        { "causa": "Freno de mano ligeramente pegado", "probabilidad": "baja" }
+        {
+          "causa": "Balatas o zapatas traseras gastadas",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Tambores traseros desajustados o con polvo de balata",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Freno de mano ligeramente pegado",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "Agenda revisión esta semana.",
       "decirle_al_mecanico": "Chillido de atrás al frenar. Revisen frenos traseros (tambor o disco según la versión), ajuste del freno de mano y limpieza."
@@ -166,8 +336,14 @@
       "titulo": "Frenos metal con metal",
       "urgencia": "rojo",
       "causas_probables": [
-        { "causa": "Balatas completamente gastadas: el metal roza el disco", "probabilidad": "alta" },
-        { "causa": "Piedra o pieza suelta atrapada entre disco y guardapolvo", "probabilidad": "media" }
+        {
+          "causa": "Balatas completamente gastadas: el metal roza el disco",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Piedra o pieza suelta atrapada entre disco y guardapolvo",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Maneja solo lo indispensable y despacio hasta el taller más cercano. Cada frenada daña más el disco y reduce la capacidad de frenado.",
       "decirle_al_mecanico": "Ruido de raspado metálico al frenar. Creo que las balatas se acabaron. Revisen discos y calipers, probablemente necesiten cambio."
@@ -177,9 +353,18 @@
       "titulo": "Discos de freno deformados",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Discos delanteros alabeados (deformados por calor)", "probabilidad": "alta" },
-        { "causa": "Depósitos irregulares de balata en el disco", "probabilidad": "media" },
-        { "causa": "Rines mal apretados o desbalanceados", "probabilidad": "baja" }
+        {
+          "causa": "Discos delanteros alabeados (deformados por calor)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Depósitos irregulares de balata en el disco",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Rines mal apretados o desbalanceados",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "Puedes manejar, pero agenda revisión pronto. Evita frenones largos en bajadas.",
       "decirle_al_mecanico": "Vibración en el volante/pedal al frenar, sobre todo a alta velocidad. Revisen el descentrado de los discos; ¿rectificar o cambiar?"
@@ -189,9 +374,18 @@
       "titulo": "Falla hidráulica de frenos",
       "urgencia": "rojo",
       "causas_probables": [
-        { "causa": "Fuga de líquido de frenos (manguera, caliper o cilindro de rueda)", "probabilidad": "alta" },
-        { "causa": "Aire en el sistema o líquido viejo con humedad", "probabilidad": "media" },
-        { "causa": "Falla en el cilindro maestro", "probabilidad": "media" }
+        {
+          "causa": "Fuga de líquido de frenos (manguera, caliper o cilindro de rueda)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Aire en el sistema o líquido viejo con humedad",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Falla en el cilindro maestro",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "No manejes. Revisa el nivel del depósito de líquido de frenos. Pide grúa.",
       "decirle_al_mecanico": "Pedal de freno esponjoso o que se va al fondo (o hay líquido cerca de una rueda). Revisen fugas, nivel, cilindro maestro y purguen el sistema con DOT 4 LV."
@@ -201,21 +395,35 @@
       "titulo": "Frenado desigual",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Caliper pegado o pistón trabado de un lado", "probabilidad": "alta" },
-        { "causa": "Balata contaminada con grasa o líquido", "probabilidad": "media" },
-        { "causa": "Presión de llantas desigual", "probabilidad": "media" }
+        {
+          "causa": "Caliper pegado o pistón trabado de un lado",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Balata contaminada con grasa o líquido",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Presión de llantas desigual",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Revisa la presión de las 4 llantas. Si está bien, llévalo a revisar pronto. Toca con cuidado el rin después de manejar: si uno está mucho más caliente, ese lado tiene el problema.",
       "decirle_al_mecanico": "Al frenar, el auto se jala hacia la [izquierda/derecha]. Revisen calipers, guías del caliper y balatas de ese lado."
     },
-
     "r_juntas_homocineticas": {
       "tipo": "resultado",
       "titulo": "Junta homocinética (flecha) dañada",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Junta homocinética exterior gastada por cubrepolvo roto", "probabilidad": "alta" },
-        { "causa": "Grasa de la junta contaminada con tierra", "probabilidad": "media" }
+        {
+          "causa": "Junta homocinética exterior gastada por cubrepolvo roto",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Grasa de la junta contaminada con tierra",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Puedes manejar con cuidado, pero repáralo pronto. Si la junta se rompe, el auto deja de moverse.",
       "decirle_al_mecanico": "Clic-clic al girar con el volante a tope, más fuerte acelerando. Revisen cubrepolvos y juntas homocinéticas de las flechas delanteras."
@@ -225,9 +433,18 @@
       "titulo": "Bases de amortiguador delanteras",
       "urgencia": "verde",
       "causas_probables": [
-        { "causa": "Baleros de las bases de amortiguador delanteras gastados (común en este Focus)", "probabilidad": "alta" },
-        { "causa": "Bujes de horquilla resecos o desgastados", "probabilidad": "media" },
-        { "causa": "Resorte roto", "probabilidad": "baja" }
+        {
+          "causa": "Baleros de las bases de amortiguador delanteras gastados (común en este Focus)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Bujes de horquilla resecos o desgastados",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Resorte roto",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "No es urgente. Inclúyelo en el próximo servicio. Si el ruido aumenta o el volante se siente raro, adelántalo.",
       "decirle_al_mecanico": "Crujido o rechinido de adelante al girar despacio y en baches. Revisen bases y baleros de los amortiguadores delanteros y bujes de horquilla."
@@ -237,9 +454,18 @@
       "titulo": "Falla de dirección asistida eléctrica (EPAS)",
       "urgencia": "rojo",
       "causas_probables": [
-        { "causa": "Falla en el módulo o motor de la dirección eléctrica", "probabilidad": "alta" },
-        { "causa": "Voltaje bajo de batería o mala conexión a tierra", "probabilidad": "media" },
-        { "causa": "Sensor de torque de la columna", "probabilidad": "media" }
+        {
+          "causa": "Falla en el módulo o motor de la dirección eléctrica",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Voltaje bajo de batería o mala conexión a tierra",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Sensor de torque de la columna",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Sujeta el volante firme y orilla en lugar seguro. Apaga y vuelve a encender. Si sigue duro, no manejes en tráfico ni carretera.",
       "decirle_al_mecanico": "Perdí la asistencia de la dirección (volante duro / mensaje de falla). Escaneen códigos del módulo PSCM y revisen con el VIN si aplica alguna campaña o recall de Ford."
@@ -249,21 +475,35 @@
       "titulo": "Balero (rodamiento) de rueda",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Balero de rueda gastado", "probabilidad": "alta" },
-        { "causa": "Desgaste irregular de llantas (dentado)", "probabilidad": "media" }
+        {
+          "causa": "Balero de rueda gastado",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Desgaste irregular de llantas (dentado)",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Agenda revisión. Pista: si el ruido baja al girar a la izquierda, el balero malo suele ser el izquierdo (y viceversa).",
       "decirle_al_mecanico": "Zumbido que sube con la velocidad y cambia al girar hacia [izquierda/derecha]. Revisen baleros de rueda y desgaste de llantas."
     },
-
     "r_powershift": {
       "tipo": "resultado",
       "titulo": "Transmisión PowerShift (embrague)",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Embrague doble seco contaminado o gastado (falla conocida de la PowerShift DPS6)", "probabilidad": "alta" },
-        { "causa": "Sellos del eje de entrada con fuga de aceite hacia el embrague", "probabilidad": "media" },
-        { "causa": "Módulo de transmisión (TCM) que necesita actualización", "probabilidad": "media" }
+        {
+          "causa": "Embrague doble seco contaminado o gastado (falla conocida de la PowerShift DPS6)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Sellos del eje de entrada con fuga de aceite hacia el embrague",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Módulo de transmisión (TCM) que necesita actualización",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Arranca suave, evita mantener el auto detenido en subida con el acelerador. Llévalo a la agencia Ford o a un taller especialista en PowerShift.",
       "decirle_al_mecanico": "Tirones/vibración al arrancar desde alto (judder). Revisen embrague, sellos del eje de entrada, actualización del TCM y si aplica la garantía extendida o campaña de Ford para la PowerShift con mi VIN."
@@ -273,9 +513,18 @@
       "titulo": "Llantas desbalanceadas",
       "urgencia": "verde",
       "causas_probables": [
-        { "causa": "Llantas desbalanceadas (se cayó un plomo)", "probabilidad": "alta" },
-        { "causa": "Llanta con chipote o deformada por bache", "probabilidad": "media" },
-        { "causa": "Rin doblado", "probabilidad": "media" }
+        {
+          "causa": "Llantas desbalanceadas (se cayó un plomo)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Llanta con chipote o deformada por bache",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Rin doblado",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Revisa visualmente las llantas buscando chipotes. Si hay chipote, cámbiala por la de refacción (riesgo de reventón). Si no, agenda balanceo.",
       "decirle_al_mecanico": "Vibración en el volante arriba de 80 km/h. Balanceo de las 4 llantas y revisen si algún rin está doblado o alguna llanta tiene chipote."
@@ -285,9 +534,18 @@
       "titulo": "Alineación o presión de llantas",
       "urgencia": "verde",
       "causas_probables": [
-        { "causa": "Alineación desajustada (por baches o topes)", "probabilidad": "alta" },
-        { "causa": "Presión desigual en las llantas", "probabilidad": "alta" },
-        { "causa": "Desgaste en terminales o bujes", "probabilidad": "baja" }
+        {
+          "causa": "Alineación desajustada (por baches o topes)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Presión desigual en las llantas",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Desgaste en terminales o bujes",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "Revisa la presión de las 4 llantas primero. Si sigue, agenda alineación.",
       "decirle_al_mecanico": "El auto se va hacia la [izquierda/derecha] sin frenar. Alineación y revisión de terminales de dirección."
@@ -297,23 +555,43 @@
       "titulo": "Falla de encendido (misfire)",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Bujía gastada o bobina de encendido dañada", "probabilidad": "alta" },
-        { "causa": "Inyector sucio o con falla (motor de inyección directa)", "probabilidad": "media" },
-        { "causa": "Fuga de vacío o válvula PCV", "probabilidad": "media" },
-        { "causa": "Gasolina contaminada", "probabilidad": "baja" }
+        {
+          "causa": "Bujía gastada o bobina de encendido dañada",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Inyector sucio o con falla (motor de inyección directa)",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Fuga de vacío o válvula PCV",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Gasolina contaminada",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "Si el Check Engine PARPADEA, es urgencia roja: baja la velocidad y ve directo al taller. Si está fijo o apagado, agenda escaneo pronto.",
       "decirle_al_mecanico": "El motor tiembla/jalonea y pierde fuerza. Escaneen códigos (P0300-P0304). Revisen bujías, bobinas e inyectores del 2.0 GDI."
     },
-
     "r_suspension_trasera": {
       "tipo": "resultado",
       "titulo": "Suspensión trasera",
       "urgencia": "verde",
       "causas_probables": [
-        { "causa": "Bujes de brazos traseros desgastados", "probabilidad": "alta" },
-        { "causa": "Amortiguadores traseros vencidos", "probabilidad": "media" },
-        { "causa": "Objeto suelto en la cajuela o la llanta de refacción mal sujeta", "probabilidad": "media" }
+        {
+          "causa": "Bujes de brazos traseros desgastados",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Amortiguadores traseros vencidos",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Objeto suelto en la cajuela o la llanta de refacción mal sujeta",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Primero revisa que no haya nada suelto en la cajuela. Si sigue, inclúyelo en el próximo servicio.",
       "decirle_al_mecanico": "Golpeteo de atrás al pasar baches. Revisen bujes de suspensión trasera y amortiguadores."
@@ -323,8 +601,14 @@
       "titulo": "Amortiguadores vencidos",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Amortiguadores gastados (normal después de 80,000-100,000 km)", "probabilidad": "alta" },
-        { "causa": "Amortiguador con fuga de aceite", "probabilidad": "media" }
+        {
+          "causa": "Amortiguadores gastados (normal después de 80,000-100,000 km)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Amortiguador con fuga de aceite",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Agenda revisión. Los amortiguadores malos aumentan la distancia de frenado.",
       "decirle_al_mecanico": "El auto rebota mucho después de topes y se siente flotado. Revisen amortiguadores delanteros y traseros y si tienen fugas."
@@ -334,8 +618,14 @@
       "titulo": "Bieletas de barra estabilizadora",
       "urgencia": "verde",
       "causas_probables": [
-        { "causa": "Bieletas (links) de la barra estabilizadora gastadas (muy común en este Focus)", "probabilidad": "alta" },
-        { "causa": "Gomas de la barra estabilizadora", "probabilidad": "media" }
+        {
+          "causa": "Bieletas (links) de la barra estabilizadora gastadas (muy común en este Focus)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Gomas de la barra estabilizadora",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "No es peligroso de inmediato. Es una reparación económica: inclúyela en el próximo servicio.",
       "decirle_al_mecanico": "Traqueteo/clonc de adelante en baches y calles empedradas, a baja velocidad. Revisen bieletas y gomas de la barra estabilizadora."
@@ -345,21 +635,35 @@
       "titulo": "Terminales o rótulas de dirección",
       "urgencia": "rojo",
       "causas_probables": [
-        { "causa": "Terminal de dirección con juego", "probabilidad": "alta" },
-        { "causa": "Rótula de horquilla gastada", "probabilidad": "alta" }
+        {
+          "causa": "Terminal de dirección con juego",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Rótula de horquilla gastada",
+          "probabilidad": "alta"
+        }
       ],
       "que_hacer": "Maneja despacio y solo hasta el taller. Una rótula o terminal suelta puede hacer que pierdas el control de la rueda.",
       "decirle_al_mecanico": "Golpe fuerte de adelante en topes y el volante se siente flojo. Revisen terminales de dirección, rótulas y luego alineación."
     },
-
     "r_arranque_electrico": {
       "tipo": "resultado",
       "titulo": "Problema eléctrico de arranque",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Terminales de batería flojas o sulfatadas", "probabilidad": "alta" },
-        { "causa": "Batería descargada (luces o accesorios encendidos)", "probabilidad": "media" },
-        { "causa": "Motor de arranque (marcha) con falla", "probabilidad": "media" }
+        {
+          "causa": "Terminales de batería flojas o sulfatadas",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Batería descargada (luces o accesorios encendidos)",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Motor de arranque (marcha) con falla",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Revisa que las terminales estén apretadas y limpias. Intenta pasar corriente. Tu batería Duralast Gold tiene garantía de reemplazo: si falla, llévala a AutoZone con el ticket para probarla gratis.",
       "decirle_al_mecanico": "Hace clic-clic y no da marcha. La batería es Duralast Gold de noviembre 2026. Hagan prueba de batería, alternador y motor de arranque, y revisen tierras."
@@ -369,8 +673,14 @@
       "titulo": "Válvula de purga EVAP (canister)",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Válvula solenoide de purga del canister pegada abierta (falla conocida del Focus 2.0)", "probabilidad": "alta" },
-        { "causa": "Bomba de gasolina débil", "probabilidad": "baja" }
+        {
+          "causa": "Válvula solenoide de purga del canister pegada abierta (falla conocida del Focus 2.0)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Bomba de gasolina débil",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "Si tarda en encender justo después de cargar gasolina, pisa el acelerador a la mitad mientras das marcha. No llenes el tanque después del primer corte de la bomba.",
       "decirle_al_mecanico": "Tarda en arrancar después de cargar gasolina y a veces marca check engine (P0455/P0456/P0457). Revisen la válvula de purga EVAP y si aplica campaña de Ford."
@@ -380,8 +690,14 @@
       "titulo": "Soportes de motor o transmisión",
       "urgencia": "verde",
       "causas_probables": [
-        { "causa": "Soporte de motor del lado del pasajero roto o colapsado", "probabilidad": "alta" },
-        { "causa": "Soporte de transmisión o tirante inferior (dog bone) gastado", "probabilidad": "alta" }
+        {
+          "causa": "Soporte de motor del lado del pasajero roto o colapsado",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Soporte de transmisión o tirante inferior (dog bone) gastado",
+          "probabilidad": "alta"
+        }
       ],
       "que_hacer": "No es urgente, pero agenda revisión. Un soporte roto acelera el desgaste de los otros.",
       "decirle_al_mecanico": "Vibra mucho detenido en Drive y da un golpe al meter Drive o Reversa. Revisen soportes de motor, de transmisión y el tirante inferior."
@@ -391,22 +707,39 @@
       "titulo": "Banda de accesorios",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Banda cristalizada o estirada", "probabilidad": "alta" },
-        { "causa": "Tensor o polea loca gastada", "probabilidad": "media" }
+        {
+          "causa": "Banda cristalizada o estirada",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Tensor o polea loca gastada",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Agenda cambio pronto. Si la banda se rompe, dejas de tener alternador y A/C.",
       "decirle_al_mecanico": "Chillido agudo al encender o al prender el A/C. Revisen banda de accesorios, tensor y poleas."
     },
-
     "r_anticongelante": {
       "tipo": "resultado",
       "titulo": "Fuga de anticongelante",
       "urgencia": "rojo",
       "causas_probables": [
-        { "causa": "Depósito de anticongelante (degas bottle) estrellado o tapón dañado", "probabilidad": "alta" },
-        { "causa": "Manguera del radiador floja o rota", "probabilidad": "media" },
-        { "causa": "Bomba de agua o termostato con fuga", "probabilidad": "media" },
-        { "causa": "Junta de cabeza (si hay humo blanco espeso por el escape)", "probabilidad": "baja" }
+        {
+          "causa": "Depósito de anticongelante (degas bottle) estrellado o tapón dañado",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Manguera del radiador floja o rota",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Bomba de agua o termostato con fuga",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Junta de cabeza (si hay humo blanco espeso por el escape)",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "Vigila la temperatura. Si sube o sale vapor, orilla y apaga. No abras el depósito en caliente. Con el motor frío, revisa el nivel y rellena con Motorcraft Orange.",
       "decirle_al_mecanico": "Olor dulce / charco naranja / vapor. Hagan prueba de presión del sistema de enfriamiento. Revisen depósito, mangueras, bomba de agua y termostato."
@@ -416,9 +749,18 @@
       "titulo": "Fuga de aceite",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Empaque de la tapa de punterías (valve cover) con fuga", "probabilidad": "alta" },
-        { "causa": "Tapón del cárter flojo o filtro mal apretado tras un servicio", "probabilidad": "media" },
-        { "causa": "Retén del cigüeñal", "probabilidad": "baja" }
+        {
+          "causa": "Empaque de la tapa de punterías (valve cover) con fuga",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Tapón del cárter flojo o filtro mal apretado tras un servicio",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Retén del cigüeñal",
+          "probabilidad": "baja"
+        }
       ],
       "que_hacer": "Revisa el nivel de aceite con la bayoneta cada semana hasta repararlo. Si el testigo de presión de aceite se enciende, detente de inmediato.",
       "decirle_al_mecanico": "Olor a aceite quemado / manchas de aceite debajo. Revisen tapa de punterías, tapón del cárter, filtro y retenes."
@@ -428,8 +770,14 @@
       "titulo": "Embrague sobrecalentado",
       "urgencia": "amarillo",
       "causas_probables": [
-        { "causa": "Embrague patinando o sobrecalentado (subidas, tráfico pesado)", "probabilidad": "alta" },
-        { "causa": "Freno de mano pegado o caliper trabado", "probabilidad": "media" }
+        {
+          "causa": "Embrague patinando o sobrecalentado (subidas, tráfico pesado)",
+          "probabilidad": "alta"
+        },
+        {
+          "causa": "Freno de mano pegado o caliper trabado",
+          "probabilidad": "media"
+        }
       ],
       "que_hacer": "Deja enfriar 20-30 minutos. Toca con cuidado los rines: si uno está mucho más caliente, es un freno pegado (urgencia roja).",
       "decirle_al_mecanico": "Olor fuerte a quemado después de manejar en tráfico o subida. Revisen el embrague (o embragues de la PowerShift) y que ningún freno esté pegado."
@@ -439,8 +787,14 @@
       "titulo": "Fuga de gasolina",
       "urgencia": "rojo",
       "causas_probables": [
-        { "causa": "Fuga en líneas de combustible o rampa de inyectores (alta presión GDI)", "probabilidad": "media" },
-        { "causa": "Tapón de gasolina mal cerrado o sistema EVAP", "probabilidad": "alta" }
+        {
+          "causa": "Fuga en líneas de combustible o rampa de inyectores (alta presión GDI)",
+          "probabilidad": "media"
+        },
+        {
+          "causa": "Tapón de gasolina mal cerrado o sistema EVAP",
+          "probabilidad": "alta"
+        }
       ],
       "que_hacer": "Si el olor es fuerte o ves goteo: apaga el motor, no fumes, aléjate del auto y pide grúa. Si solo es olor leve cerca del tapón, ciérralo bien hasta escuchar clic.",
       "decirle_al_mecanico": "Olor a gasolina [dentro / fuera del auto / después de cargar]. Revisen líneas de combustible, rampa de inyectores y sistema EVAP."
@@ -450,7 +804,10 @@
       "titulo": "Agua del aire acondicionado (normal)",
       "urgencia": "verde",
       "causas_probables": [
-        { "causa": "Condensación normal del A/C", "probabilidad": "alta" }
+        {
+          "causa": "Condensación normal del A/C",
+          "probabilidad": "alta"
+        }
       ],
       "que_hacer": "Es normal. Si en cambio notas agua dentro del auto (tapete del pasajero mojado), el drenaje del A/C está tapado.",
       "decirle_al_mecanico": "Solo si hay agua dentro: revisen y destapen el drenaje del evaporador del A/C."
@@ -460,7 +817,10 @@
       "titulo": "Fuga de líquido limpiaparabrisas",
       "urgencia": "verde",
       "causas_probables": [
-        { "causa": "Depósito o manguera del limpiaparabrisas con fuga", "probabilidad": "alta" }
+        {
+          "causa": "Depósito o manguera del limpiaparabrisas con fuga",
+          "probabilidad": "alta"
+        }
       ],
       "que_hacer": "No afecta el manejo. Repara cuando te convenga.",
       "decirle_al_mecanico": "Fuga de líquido azul. Revisen depósito, bomba y mangueras del limpiaparabrisas."

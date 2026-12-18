@@ -14,6 +14,7 @@ import { randomUUID } from 'expo-crypto';
 import {
   getDb,
   nowIso,
+  type AjusteRow,
   type CargaGasolinaRow,
   type ChecklistRow,
   type MantenimientoRow,
@@ -173,6 +174,67 @@ function aChecklist(r: ChecklistRow): Checklist {
 }
 
 // ---------------------------------------------------------------------------
+// Ajustes (preferencias clave/valor)
+// ---------------------------------------------------------------------------
+
+/**
+ * Lee una preferencia guardada como JSON. Si no existe o no se puede leer,
+ * regresa `defecto`. Los objetos se combinan con `defecto` para tolerar
+ * campos nuevos agregados en versiones posteriores.
+ */
+export async function obtenerAjuste<T>(clave: string, defecto: T): Promise<T> {
+  const db = await getDb();
+  const fila = await db.getFirstAsync<AjusteRow>('SELECT * FROM ajustes WHERE clave = ?', clave);
+  if (!fila) return defecto;
+  try {
+    const valor: unknown = JSON.parse(fila.valor);
+    if (
+      valor !== null &&
+      typeof valor === 'object' &&
+      !Array.isArray(valor) &&
+      typeof defecto === 'object' &&
+      defecto !== null
+    ) {
+      return { ...defecto, ...(valor as object) } as T;
+    }
+    return valor as T;
+  } catch {
+    return defecto;
+  }
+}
+
+export async function guardarAjuste<T>(clave: string, valor: T): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT INTO ajustes (clave, valor, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor, updated_at = excluded.updated_at`,
+    clave,
+    JSON.stringify(valor),
+    nowIso(),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Odómetro
+// ---------------------------------------------------------------------------
+
+/**
+ * Kilometraje más alto registrado en cualquier tabla (cargas, mantenimientos
+ * o checklists). `null` si todavía no hay registros.
+ */
+export async function obtenerOdometroActual(): Promise<number | null> {
+  const db = await getDb();
+  const fila = await db.getFirstAsync<{ km: number | null }>(
+    `SELECT MAX(km) AS km FROM (
+       SELECT MAX(odometro_km) AS km FROM cargas_gasolina
+       UNION ALL SELECT MAX(odometro_km) FROM mantenimientos
+       UNION ALL SELECT MAX(odometro_km) FROM checklists
+     )`,
+  );
+  return fila?.km ?? null;
+}
+
+// ---------------------------------------------------------------------------
 // Mantenimientos
 // ---------------------------------------------------------------------------
 
@@ -309,6 +371,33 @@ export async function guardarCarga(datos: NuevaCarga): Promise<CargaGasolina> {
 export async function eliminarCarga(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM cargas_gasolina WHERE id = ?', id);
+}
+
+/**
+ * Verifica que el odómetro sea coherente con la fecha respecto a las demás
+ * cargas: mayor que el de cualquier carga anterior y menor que el de cualquier
+ * carga posterior. Regresa un mensaje de error o `null` si es válido.
+ * `id` permite excluir la propia carga al editarla.
+ */
+export function validarOrdenCarga(
+  cargas: CargaGasolina[],
+  nueva: { id?: string; fecha: string; odometroKm: number },
+): string | null {
+  const t = new Date(nueva.fecha).getTime();
+  for (const c of cargas) {
+    if (c.id === nueva.id) continue;
+    const tc = new Date(c.fecha).getTime();
+    if (c.odometroKm === nueva.odometroKm) {
+      return `Ya hay una carga con ${c.odometroKm.toLocaleString('es-MX')} km.`;
+    }
+    if (tc <= t && c.odometroKm > nueva.odometroKm) {
+      return `El odómetro debe ser mayor a ${c.odometroKm.toLocaleString('es-MX')} km (carga anterior).`;
+    }
+    if (tc > t && c.odometroKm < nueva.odometroKm) {
+      return `El odómetro debe ser menor a ${c.odometroKm.toLocaleString('es-MX')} km (carga posterior).`;
+    }
+  }
+  return null;
 }
 
 export type TramoRendimiento = {

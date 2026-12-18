@@ -16,7 +16,7 @@ import * as SQLite from 'expo-sqlite';
 export const DB_NAME = 'focus-care.db';
 
 /** Incrementar al agregar migraciones en `MIGRATIONS`. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** Expresión SQLite que produce la fecha actual en `YYYY-MM-DDTHH:mm:ssZ`. */
 const NOW_ISO = "(strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))";
@@ -51,6 +51,13 @@ export type CargaGasolinaRow = {
   gasolinera: string;
   notas: string | null;
   created_at: string;
+  updated_at: string;
+};
+
+/** Preferencias de la app (clave/valor). `valor` es JSON serializado. */
+export type AjusteRow = {
+  clave: string;
+  valor: string;
   updated_at: string;
 };
 
@@ -113,12 +120,22 @@ CREATE TABLE IF NOT EXISTS checklists (
 CREATE INDEX IF NOT EXISTS idx_checklists_fecha ON checklists (fecha DESC);
 `;
 
+/** v2: preferencias de la app (recordatorios, etc.). */
+const SCHEMA_V2 = `
+CREATE TABLE IF NOT EXISTS ajustes (
+  clave       TEXT PRIMARY KEY NOT NULL,
+  valor       TEXT NOT NULL,
+  updated_at  TEXT NOT NULL DEFAULT ${NOW_ISO}
+);
+`;
+
 /**
  * Migraciones por versión. La llave es la versión destino.
  * Para cambios futuros agregar `2: \`ALTER TABLE ...\`` y subir SCHEMA_VERSION.
  */
 const MIGRATIONS: Record<number, string> = {
   1: SCHEMA_V1,
+  2: SCHEMA_V2,
 };
 
 // ---------------------------------------------------------------------------
