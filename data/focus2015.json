@@ -5,28 +5,48 @@
     "modelo": "Focus",
     "anio": 2015,
     "version": "SE Hatchback",
-    "motor": "2.0L Duratec GDI Ti-VCT (4 cilindros, inyección directa)",
-    "transmision": "Manual 5 vel. o automática PowerShift 6 vel. (DPS6), según la unidad",
+    "motor": "2.0L GDI Duratec-HE (MI4), 4 cilindros, inyección directa",
+    "transmision": "Manual 5 vel. (MTX75) o automática PowerShift 6 vel. (DPS6), según la unidad (código en la etiqueta del pilar de la puerta del conductor)",
     "combustible": {
-      "tipo": "Gasolina regular 87 octanos (Magna)",
-      "capacidad_tanque_l": 47,
+      "tipo": "Gasolina de 87 octanos mínimo (Magna) o E85",
+      "capacidad_tanque_l": 46.9,
       "gasolinera_por_defecto": "Costco Gas"
+    },
+    "especificaciones_motor": {
+      "orden_ignicion": "1-3-4-2",
+      "relacion_compresion": "12.0:1",
+      "claro_bujia_mm": "0.85 - 0.95"
     }
   },
   "fluidos": {
     "aceite_motor": {
       "viscosidad": "SAE 5W-20",
-      "norma": "Ford WSS-M2C945-A (o API SP / ILSAC GF-6A)",
+      "norma": "Ford WSS-M2C945-A",
+      "recomendado_mexico": "Motorcraft SAE 5W-20 Synthetic (MXO-5W20-QSP)",
+      "opcional": "Motorcraft SAE 5W-20 Full Synthetic (XO-5W20-QFS)",
       "capacidad_con_filtro_l": 4.3,
-      "filtro_sugerido": "Motorcraft FL-910S o equivalente"
+      "filtro": "Motorcraft FL-910-S (o equivalente SAE/USCAR-36)"
     },
     "liquido_frenos": {
       "tipo": "DOT 4 LV (baja viscosidad)",
-      "referencia": "Motorcraft PM-20 o equivalente DOT 4 LV"
+      "referencia": "Motorcraft PM-20",
+      "norma": "WSS-M6C65-A2",
+      "capacidad": "Entre MIN y MAX del depósito"
     },
     "anticongelante": {
-      "tipo": "Motorcraft Orange (VC-3-B) o equivalente OAT naranja",
+      "tipo": "Motorcraft Orange prediluido (VC-3DIL-B)",
+      "norma": "WSS-M97B44-D2",
+      "capacidad_l": 6.4,
       "nota": "No mezclar con anticongelante verde convencional."
+    },
+    "transmision": {
+      "capacidad_aprox_l": 1.8,
+      "automatica_powershift": "Motorcraft Dual Clutch Transmission Fluid (XT-11-QDC) / el manual también lista MERCON LV (XT-10-QLVC): confirmar en la agencia según el código de transmisión",
+      "nota": "No tiene bayoneta: la revisión y el cambio los hace el distribuidor."
+    },
+    "aire_acondicionado": {
+      "refrigerante": "R-134a (Motorcraft MYN-19)",
+      "carga_kg": 0.59
     }
   },
   "unidades": {
@@ -44,8 +64,9 @@
       "intervalo_meses": 6,
       "intervalo_maximo_ford_km": 16000,
       "intervalo_maximo_ford_meses": 12,
-      "especificacion": "5W-20 sintético o semisintético, 4.3 L con filtro",
-      "notas": "Ford permite hasta 16,000 km / 12 meses con el monitor de vida de aceite. Tráfico de ciudad, calor, topes y trayectos cortos cuentan como uso severo, por eso se sugiere 8,000 km / 6 meses."
+      "especificacion": "5W-20 (WSS-M2C945-A), 4.3 L con filtro. Recomendado en México: Motorcraft MXO-5W20-QSP",
+      "notas": "Ford permite hasta 16,000 km / 12 meses con el monitor de vida de aceite. Tráfico de ciudad, calor, topes y trayectos cortos cuentan como uso severo, por eso se sugiere 8,000 km / 6 meses.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "filtro_aceite",
@@ -54,8 +75,9 @@
       "categoria": "motor",
       "intervalo_km": 8000,
       "intervalo_meses": 6,
-      "especificacion": "Motorcraft FL-910S o equivalente",
-      "notas": "Siempre junto con el cambio de aceite."
+      "especificacion": "Motorcraft FL-910-S o equivalente SAE/USCAR-36",
+      "notas": "Siempre junto con el cambio de aceite.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "filtro_aire_motor",
@@ -65,8 +87,9 @@
       "intervalo_km": 48000,
       "intervalo_meses": 36,
       "intervalo_severo_km": 24000,
-      "especificacion": "Filtro de panel para Focus 2.0L 2012-2018",
-      "notas": "Revisar en cada cambio de aceite; en zonas con polvo o terracería cambiar antes."
+      "especificacion": "Motorcraft FA-1908",
+      "notas": "Revisar en cada cambio de aceite; en zonas con polvo o terracería cambiar antes.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "filtro_cabina",
@@ -76,8 +99,9 @@
       "intervalo_km": 32000,
       "intervalo_meses": 24,
       "intervalo_severo_km": 16000,
-      "especificacion": "Filtro de polen / carbón activado",
-      "notas": "Si el A/C huele a humedad o sopla débil, cámbialo antes."
+      "especificacion": "Motorcraft FP-70",
+      "notas": "Si el A/C huele a humedad o sopla débil, cámbialo antes.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "bujias",
@@ -86,8 +110,9 @@
       "categoria": "motor",
       "intervalo_km": 160000,
       "intervalo_meses": null,
-      "especificacion": "Bujías de iridio/platino específicas para 2.0L GDI (4 piezas)",
-      "notas": "Si hay jaloneos o check engine con códigos P0300-P0304, revisar bujías y bobinas antes del intervalo."
+      "especificacion": "Motorcraft SP-535 (4 piezas), claro 0.85 - 0.95 mm",
+      "notas": "Si hay jaloneos o check engine con códigos P0300-P0304, revisar bujías y bobinas antes del intervalo.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "frenos_inspeccion",
@@ -97,7 +122,8 @@
       "intervalo_km": 16000,
       "intervalo_meses": 12,
       "especificacion": "Cambiar balatas con 3 mm o menos de material",
-      "notas": "Las balatas delanteras suelen durar 40,000-60,000 km según el manejo. Según la versión, los frenos traseros pueden ser de tambor o de disco."
+      "notas": "Las balatas delanteras suelen durar 40,000-60,000 km según el manejo. Según la versión, los frenos traseros pueden ser de tambor o de disco.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "liquido_frenos",
@@ -106,8 +132,9 @@
       "categoria": "frenos",
       "intervalo_km": null,
       "intervalo_meses": 36,
-      "especificacion": "DOT 4 LV",
-      "notas": "El líquido absorbe humedad con el tiempo aunque el auto se use poco. Cambiar cada 3 años sin importar el kilometraje."
+      "especificacion": "DOT 4 LV · Motorcraft PM-20",
+      "notas": "El líquido absorbe humedad con el tiempo aunque el auto se use poco. Cambiar cada 3 años sin importar el kilometraje.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "anticongelante",
@@ -118,8 +145,9 @@
       "intervalo_meses": 60,
       "primer_cambio_km": 240000,
       "primer_cambio_meses": 120,
-      "especificacion": "Motorcraft Orange VC-3-B (50/50 con agua desmineralizada)",
-      "notas": "Ford indica el primer cambio a los 10 años / 240,000 km, después cada 5 años / 80,000 km. Un Focus 2015 ya pasó los 10 años: si no hay registro del cambio, hacerlo ya. Revisar el nivel del depósito con el motor frío cada mes."
+      "especificacion": "Motorcraft Orange prediluido VC-3DIL-B · 6.4 L",
+      "notas": "Ford indica el primer cambio a los 10 años / 240,000 km, después cada 5 años / 80,000 km. Un Focus 2015 ya pasó los 10 años: si no hay registro del cambio, hacerlo ya. Revisar el nivel del depósito con el motor frío cada mes.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "rotacion_llantas",
@@ -129,7 +157,8 @@
       "intervalo_km": 10000,
       "intervalo_meses": 6,
       "especificacion": "Patrón cruzado hacia adelante (tracción delantera)",
-      "notas": "Aprovechar para revisar presión (ver etiqueta en el marco de la puerta del conductor), desgaste irregular y alineación."
+      "notas": "Aprovechar para revisar presión (ver etiqueta en el marco de la puerta del conductor), desgaste irregular y alineación.",
+      "intervalo_fuente": "estimado"
     },
     {
       "id": "bateria_revision",
@@ -139,7 +168,8 @@
       "intervalo_km": null,
       "intervalo_meses": 6,
       "especificacion": "Prueba de carga y voltaje (12.4-12.7 V en reposo)",
-      "notas": "Limpiar sulfato de las terminales. Hacer prueba de carga antes de cada verano."
+      "notas": "Limpiar sulfato de las terminales. Hacer prueba de carga antes de cada verano.",
+      "intervalo_fuente": "estimado"
     }
   ],
   "bateria": {
@@ -152,5 +182,92 @@
     "vida_util_estimada_meses": 48,
     "tienda": "AutoZone",
     "notas": "Garantía de reemplazo gratuito de 3 años. Guardar el ticket. Ajustar la fecha exacta de instalación con el recibo."
-  }
+  },
+  "fuente": "Manual del Propietario Ford Focus 2015 (México, esMEX, 1a edición, nov 2014). Los intervalos de mantenimiento NO vienen en ese manual (remite a la guía de mantenimiento programado): son estimaciones.",
+  "refacciones_motorcraft": {
+    "filtro_aire_motor": "FA-1908",
+    "filtro_aceite": "FL-910-S",
+    "filtro_cabina": "FP-70",
+    "bujias": "SP-535",
+    "bateria_transmision_manual": "BXT-96R-500",
+    "bateria_transmision_automatica": "BXT-96R-590",
+    "pluma_conductor": "WW-2802",
+    "pluma_pasajero": "WW-2803",
+    "pluma_trasera": "WW-1295"
+  },
+  "focos": [
+    {
+      "posicion": "Baja izq.",
+      "funcion": "Luces bajas (halógeno)",
+      "codigo": "H11LL",
+      "nota": ""
+    },
+    {
+      "posicion": "Baja der.",
+      "funcion": "Luces bajas (halógeno)",
+      "codigo": "H11LL",
+      "nota": ""
+    },
+    {
+      "posicion": "Alta",
+      "funcion": "Luces altas y de conducción diurna (halógeno)",
+      "codigo": "H1LL",
+      "nota": ""
+    },
+    {
+      "posicion": "Direccional del.",
+      "funcion": "Direccional delantera",
+      "codigo": "WY21W",
+      "nota": "Serie alta: PY21W"
+    },
+    {
+      "posicion": "Direccional tras.",
+      "funcion": "Direccional trasera (5 puertas)",
+      "codigo": "3757 NAK",
+      "nota": ""
+    },
+    {
+      "posicion": "Freno / Stop",
+      "funcion": "Luces de freno y traseras",
+      "codigo": "P27/7W",
+      "nota": ""
+    },
+    {
+      "posicion": "Reversa",
+      "funcion": "Luz de reversa",
+      "codigo": "921",
+      "nota": ""
+    },
+    {
+      "posicion": "Posición del.",
+      "funcion": "Luz de posición delantera",
+      "codigo": "WY5W",
+      "nota": ""
+    },
+    {
+      "posicion": "Posición tras.",
+      "funcion": "Luz de posición trasera (5 puertas)",
+      "codigo": "194",
+      "nota": ""
+    },
+    {
+      "posicion": "Niebla",
+      "funcion": "Faros de niebla (si está equipado)",
+      "codigo": "H8",
+      "nota": ""
+    },
+    {
+      "posicion": "Placa",
+      "funcion": "Luz de la placa",
+      "codigo": "LED",
+      "nota": "Cambio en concesionario"
+    },
+    {
+      "posicion": "Interior",
+      "funcion": "Luces interiores",
+      "codigo": "LED",
+      "nota": "Cambio en concesionario"
+    }
+  ],
+  "nota_focos": "Tabla de especificaciones de focos del manual (págs. 238-239) para Focus 5 puertas con faros halógenos. Versiones con HID (D3S) o 'serie alta' usan otros focos."
 }

@@ -7,6 +7,7 @@ import {
   categoriaDeTipo,
   detallesCarwash,
   detallesFoco,
+  focoDePosicion,
   nombreServicio,
   POSICIONES_FOCO,
   SERVICIO_ACOMPANANTE,
@@ -81,6 +82,18 @@ export function FormularioServicio({
   const esFoco = tipo === TIPO_FOCO;
   // Al editar no se ofrece registrar el servicio acompañante (ya existe o no aplica).
   const acompanante = tipo && !registro ? SERVICIO_ACOMPANANTE[tipo] : undefined;
+
+  const focoManual = esFoco ? focoDePosicion(posicionFoco) : undefined;
+
+  /** Al elegir posición, sugiere el código del manual si el campo está vacío o tenía otra sugerencia. */
+  function elegirPosicion(p: string) {
+    const anterior = focoDePosicion(posicionFoco)?.codigo;
+    const sugerido = focoDePosicion(p)?.codigo;
+    setPosicionFoco(p);
+    if (sugerido && sugerido !== 'LED' && (!modeloBulbo.trim() || modeloBulbo === anterior)) {
+      setModeloBulbo(sugerido);
+    }
+  }
 
   function alternarServicioCarwash(s: string) {
     setServiciosCarwash((lista) => (lista.includes(s) ? lista.filter((x) => x !== s) : [...lista, s]));
@@ -202,10 +215,19 @@ export function FormularioServicio({
             </Texto>
             <View style={styles.chips}>
               {POSICIONES_FOCO.map((p) => (
-                <Chip key={p} texto={p} activo={posicionFoco === p} onPress={() => setPosicionFoco(p)} />
+                <Chip key={p} texto={p} activo={posicionFoco === p} onPress={() => elegirPosicion(p)} />
               ))}
             </View>
           </View>
+          {focoManual && (
+            <Texto variante="detalle" tono="sec">
+              Según el manual ({focoManual.funcion}):{' '}
+              <Texto variante="detalle" tono="acento">
+                {focoManual.codigo}
+              </Texto>
+              {focoManual.nota ? ` · ${focoManual.nota}` : ''}
+            </Texto>
+          )}
           <Campo
             etiqueta="Código del bulbo (opcional)"
             valor={modeloBulbo}
@@ -215,8 +237,8 @@ export function FormularioServicio({
           <View style={styles.aviso}>
             <Icono icono={{ sf: 'exclamationmark.triangle.fill', md: 'warning' }} size={20} color={Tema.amarillo} />
             <Texto variante="detalle" color={Tema.amarillo} style={styles.flex}>
-              Antes de comprar, verifica el código exacto en el manual del propietario o en el foco que
-              quitaste: varía según la versión y el tipo de faro.
+              Antes de comprar, compara con el foco que quitaste: la tabla es para faros halógenos; las
+              versiones con HID o de serie alta usan otros focos.
             </Texto>
           </View>
         </>

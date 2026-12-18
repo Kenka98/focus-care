@@ -46,19 +46,19 @@
         {
           "id": "aceite",
           "texto": "Aceite entre MIN y MAX en la bayoneta",
-          "ayuda": "Saca la bayoneta (manija amarilla), límpiala, métela hasta el fondo y vuelve a sacarla. Si está bajo, rellena con 5W-20. Negro y espeso = cambio pronto.",
+          "ayuda": "Con el motor frío o apagado unos minutos y el auto en plano: saca la bayoneta, límpiala, métela hasta el fondo y vuelve a sacarla. Debe quedar entre MIN y MAX. Si falta, rellena con 5W-20 que cumpla WSS-M2C945-A (Motorcraft MXO-5W20-QSP) sin pasar de MAX. Negro y espeso = cambio pronto.",
           "urgencia_si_falla": "amarillo"
         },
         {
           "id": "anticongelante",
           "texto": "Anticongelante entre MIN y MAX del depósito",
-          "ayuda": "Depósito blanco translúcido. NUNCA abras el tapón con el motor caliente. Debe ser color naranja (Motorcraft Orange).",
+          "ayuda": "Con el motor FRÍO, el nivel debe estar entre MIN y MAX del depósito. NUNCA abras el tapón en caliente. Usa Motorcraft Orange prediluido (VC-3DIL-B); no lo mezcles con anticongelante verde.",
           "urgencia_si_falla": "amarillo"
         },
         {
           "id": "liquido_frenos",
           "texto": "Líquido de frenos cerca de MAX",
-          "ayuda": "Depósito pequeño en la parte trasera del cofre, del lado del conductor. Si bajó mucho, puede haber fuga o balatas muy gastadas.",
+          "ayuda": "Depósito en la parte trasera del cofre, del lado del conductor. Debe estar entre MIN y MAX (DOT 4 LV, Motorcraft PM-20). Si bajó mucho, puede haber fuga o balatas muy gastadas.",
           "urgencia_si_falla": "rojo"
         },
         {
@@ -100,7 +100,7 @@
         {
           "id": "testigos",
           "texto": "Al encender, todos los testigos se apagan",
-          "ayuda": "Es normal que se enciendan unos segundos al arrancar. Si alguno se queda encendido, búscalo en Triaje → Testigos.",
+          "ayuda": "Es normal que se enciendan unos segundos al dar contacto (prueba de focos). Si alguno se queda encendido o aparece un mensaje en la pantalla, búscalo en Triaje → Testigos.",
           "urgencia_si_falla": "rojo"
         },
         {

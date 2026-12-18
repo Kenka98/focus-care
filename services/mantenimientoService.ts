@@ -73,16 +73,17 @@ export const SERVICIOS_CARWASH = [
   'Lavado de motor',
 ] as const;
 
-export const POSICIONES_FOCO = [
-  'Baja izq.',
-  'Baja der.',
-  'Alta',
-  'Direccional',
-  'Freno / Stop',
-  'Reversa',
-  'Placa',
-  'Interior',
-] as const;
+/** Focos del manual (Focus 2015, 5 puertas, faros halógenos). */
+export type FocoCatalogo = { posicion: string; funcion: string; codigo: string; nota: string };
+
+export const FOCOS: FocoCatalogo[] = catalogo.focos;
+
+export const POSICIONES_FOCO: string[] = FOCOS.map((f) => f.posicion);
+
+/** Foco del manual para una posición; `undefined` si no está en la tabla (registros antiguos). */
+export function focoDePosicion(posicion: string | null): FocoCatalogo | undefined {
+  return posicion ? FOCOS.find((f) => f.posicion === posicion) : undefined;
+}
 
 export type DetallesCarwash = { servicios: string[] };
 export type DetallesFoco = { posicion: string; modeloBulbo?: string };

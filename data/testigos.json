@@ -16,7 +16,7 @@
         "md": "car_repair"
       },
       "urgencia": "amarillo",
-      "explicacion": "La computadora detectó una falla en motor, emisiones o encendido. Si parpadea, el motor está fallando (misfire) y puede dañar el catalizador.",
+      "explicacion": "La computadora (OBD) detectó una falla en motor o emisiones. Si parpadea, el motor está fallando (misfire) y puede dañar el convertidor catalítico; según el manual incluso hay riesgo de incendio por temperatura del escape.",
       "que_hacer": "Si está fijo: aprieta bien el tapón de gasolina y lleva a escanear el código (OBD-II) en los próximos días. Si parpadea: baja la velocidad, evita acelerar fuerte y llévalo al taller de inmediato."
     },
     {
@@ -29,7 +29,7 @@
       },
       "urgencia": "rojo",
       "explicacion": "El motor no tiene suficiente presión de aceite. Manejar así puede desbielar el motor en minutos.",
-      "que_hacer": "Orilla y apaga el motor de inmediato. Espera 5 minutos y revisa el nivel con la bayoneta. Si está bajo, rellena con 5W-20. Si el nivel está bien y el testigo sigue, no lo enciendas: pide grúa."
+      "que_hacer": "Orilla y apaga el motor de inmediato. Revisa el nivel con la bayoneta. Según el manual, NO reanudes el viaje aunque el nivel sea correcto: pide grúa o que un concesionario lo revise."
     },
     {
       "id": "temperatura_motor",
@@ -148,7 +148,7 @@
         "md": "local_gas_station"
       },
       "urgencia": "verde",
-      "explicacion": "Queda poca gasolina (aprox. 50-80 km de autonomía).",
+      "explicacion": "Queda poco combustible. Según el manual la autonomía restante es de unos 56-129 km en carretera (menos en ciudad), y suena una alarma cuando quedan aproximadamente 6 litros.",
       "que_hacer": "Carga en la siguiente gasolinera. Evita manejar seguido en reserva: la bomba de gasolina se enfría con el combustible."
     },
     {
@@ -191,21 +191,21 @@
       "id": "mensaje_cambio_aceite",
       "tipo": "mensaje",
       "nombre": "Cambio de aceite necesario",
-      "texto_pantalla": "Oil change required / Cambio de aceite requerido",
+      "texto_pantalla": "Se necesita cambiar el aceite",
       "color": "amarillo",
       "icono": {
         "sf": "text.bubble.fill",
         "md": "feedback"
       },
       "urgencia": "amarillo",
-      "explicacion": "El monitor inteligente de vida del aceite llegó a 0 % o está por llegar. Lo calcula según tu forma de manejar, no solo por kilómetros.",
+      "explicacion": "Se agotó la vida útil del aceite calculada por el monitor del vehículo (según tu forma de manejar, no solo por kilómetros).",
       "que_hacer": "Programa el cambio de aceite 5W-20 en los próximos días y regístralo en Mantenimiento. Pide al taller que reinicie el monitor de vida del aceite (también se puede desde el menú de ajustes del tablero)."
     },
     {
       "id": "mensaje_falla_transmision",
       "tipo": "mensaje",
       "nombre": "Falla de transmisión · Servicio ahora",
-      "texto_pantalla": "Transmission malfunction service now / Falla de transmisión",
+      "texto_pantalla": "Transmisión averiada Servicio inmediato",
       "color": "amarillo",
       "icono": {
         "sf": "text.bubble.fill",
@@ -219,7 +219,7 @@
       "id": "mensaje_transmision_caliente",
       "tipo": "mensaje",
       "nombre": "Transmisión sobrecalentada",
-      "texto_pantalla": "Transmission overheating / Transmisión caliente",
+      "texto_pantalla": "Transmisión sobrecalentada Pare con cuidado · Transmisión caliente Espere...",
       "color": "amarillo",
       "icono": {
         "sf": "text.bubble.fill",
@@ -227,8 +227,65 @@
       },
       "urgencia": "amarillo",
       "explicacion": "Los embragues de la transmisión PowerShift se calentaron, normalmente por tráfico de arranca-y-para o por sostener el auto en una subida con el acelerador.",
-      "que_hacer": "No sostengas el auto en pendientes con el acelerador: usa el freno. Detente en un lugar seguro en P (Park) con el motor encendido unos minutos hasta que desaparezca el mensaje. Si aparece seguido, llévalo a revisar."
+      "que_hacer": "Detén el vehículo en un lugar seguro tan pronto como sea posible y espera a que se enfríe (el manual indica esperar el tiempo necesario). No sostengas el auto en pendientes con el acelerador: usa el freno. Si aparece seguido, llévalo a revisar."
+    },
+    {
+      "id": "mensaje_temperatura_motor",
+      "tipo": "mensaje",
+      "nombre": "Temperatura de motor alta",
+      "texto_pantalla": "Temperatura de motor alta Pare c/cuidado · Potencia reducida para disminuir la temperat. del motor",
+      "color": "amarillo",
+      "icono": {
+        "sf": "text.bubble.fill",
+        "md": "feedback"
+      },
+      "urgencia": "rojo",
+      "explicacion": "El motor está demasiado caliente. El vehículo puede reducir la potencia para bajar la temperatura del refrigerante.",
+      "que_hacer": "Detén el vehículo en un lugar seguro y deja que el motor se enfríe. No abras el depósito en caliente. Revisa el nivel de anticongelante con el motor frío; si el mensaje vuelve, llévalo a un concesionario."
+    },
+    {
+      "id": "mensaje_liquido_frenos",
+      "tipo": "mensaje",
+      "nombre": "Nivel de líquido de frenos bajo",
+      "texto_pantalla": "Nivel líquido frenos bajo Serv. inmediato",
+      "color": "amarillo",
+      "icono": {
+        "sf": "text.bubble.fill",
+        "md": "feedback"
+      },
+      "urgencia": "rojo",
+      "explicacion": "El líquido de frenos está bajo: puede haber fuga o balatas muy gastadas. Los frenos pueden responder peor.",
+      "que_hacer": "No sigas manejando si el pedal se siente esponjoso. Revisa el depósito (debe estar entre MIN y MAX, DOT 4 LV) y haz que revisen los frenos de inmediato."
+    },
+    {
+      "id": "mensaje_direccion",
+      "tipo": "mensaje",
+      "nombre": "Dirección averiada",
+      "texto_pantalla": "Dirección averiada Pare con cuidado · Dirección asistida averiada Revisar",
+      "color": "amarillo",
+      "icono": {
+        "sf": "text.bubble.fill",
+        "md": "feedback"
+      },
+      "urgencia": "rojo",
+      "explicacion": "El sistema de dirección asistida no funciona o detectó una falla: el volante puede ponerse muy duro.",
+      "que_hacer": "Sujeta firme el volante y detén el vehículo en un lugar seguro. Comunícate con un concesionario autorizado; pide que revisen campañas con tu VIN."
+    },
+    {
+      "id": "mensaje_bateria_baja",
+      "tipo": "mensaje",
+      "nombre": "Batería baja",
+      "texto_pantalla": "Batería baja Ver manual · Sist. eléctrico sobrevoltaje Pare c/cuidado",
+      "color": "amarillo",
+      "icono": {
+        "sf": "text.bubble.fill",
+        "md": "feedback"
+      },
+      "urgencia": "amarillo",
+      "explicacion": "La carga de la batería está baja (o, con 'sobrevoltaje', hay una falla del sistema de carga).",
+      "que_hacer": "Apaga los accesorios eléctricos que no necesites y lleva el auto a revisar. Si dice 'sobrevoltaje', detente en cuanto sea seguro y apaga el encendido. Tu Duralast Gold tiene garantía: AutoZone la prueba gratis."
     }
   ],
-  "nota_mensajes": "Entradas con tipo 'mensaje' son textos de la pantalla central del tablero (no testigos luminosos). El texto puede aparecer en inglés o español según la configuración del auto."
+  "nota_mensajes": "Entradas con tipo 'mensaje' son textos de la pantalla central del tablero (no testigos luminosos). El texto puede aparecer en inglés o español según la configuración del auto.",
+  "fuente": "Manual del Propietario Ford Focus 2015 (México), secciones Indicadores y luces de advertencia (pág. 103) y Mensajes de información (pág. 111)."
 }
